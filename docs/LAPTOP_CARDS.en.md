@@ -1,0 +1,152 @@
+# Laptop cards: one page per machine
+
+*Version française : [LAPTOP_CARDS.fr.md](LAPTOP_CARDS.fr.md).*
+
+These cards are the short version of [DEPLOYMENT.md](DEPLOYMENT.md), part B. Each operator reads only their own card. When something goes wrong, use DEPLOYMENT.md's troubleshooting table (part C).
+
+## Before the day (at home, with a good internet connection)
+
+Every laptop downloads what it needs **the day before**: the Python packages (`setup`) and, on L1, the Docker images. On the day, the hotspot may be slow or have little data.
+
+| Laptop | OS | Service | Port(s) | Operator |
+|---|---|---|---|---|
+| L1, infra | Fedora | Consul, RabbitMQ, Traefik (Docker) | 80, 8080, 8500, 5672, 15672 | Abderraouf |
+| L2 | Windows | auth-service | 8001 | |
+| L3 | Windows | directory-service + its replica | 8002, 8012 | |
+| L4 | Windows | booking-service | 8003 | |
+| L5 | Windows | notification-service (API + worker) | 8004 | |
+| L6 | Arch Linux | ui-service | 8000 | |
+
+**Two secrets, written on one sheet of paper and shared by the group:**
+- the **RabbitMQ password**: L1 sets it, and L4 and L5 type it;
+- the **admin email and password**: L2 types them, and L1 uses them for the seed. Suggested email: `admin@sehatii.demo`.
+
+Use letters and digits only.
+
+**On the day:** every laptop joins **the same hotspot** (a phone or a router, not the university Wi-Fi), then follows its card. Start in this order: **L1, L2, L3, L4, L5, L6**. Wait for the previous laptop's "listening" line before starting the next.
+
+---
+
+## L1: infrastructure (Fedora)
+
+**The day before**
+
+```bash
+git clone https://github.com/Bazoun-Abderraouf/sehatii-wams.git ~/sehatii-wams
+cd ~/sehatii-wams/infra
+cp .env.example .env && nano .env      # RABBITMQ_PASSWORD, FIRST_ADMIN_EMAIL, FIRST_ADMIN_PASSWORD (the ones on the paper), DJANGO_SECRET_KEY
+docker compose -f docker-compose.infra.yml pull
+cd ~/sehatii-wams && python3 -m venv .venv-scripts && .venv-scripts/bin/pip install requests
+```
+
+**On the day**
+
+1. Find your IP: `hostname -I` (the first address). Write it on the paper as **L1-ip** and tell everyone.
+2. Open the firewall (it lasts until the next reboot):
+   ```bash
+   sudo firewall-cmd --add-port={80,8080,8500,5672,15672}/tcp --add-port=8600/udp
+   ```
+3. Start the infrastructure:
+   ```bash
+   cd ~/sehatii-wams/infra && docker compose -f docker-compose.infra.yml up -d && docker compose -f docker-compose.infra.yml ps
+   ```
+4. Open in the browser: Consul `http://<L1-ip>:8500`, Traefik `http://<L1-ip>:8080`, RabbitMQ `http://<L1-ip>:15672` (user `sehatii`).
+5. When L2 to L6 are all green in Consul, seed and test:
+   ```bash
+   cd ~/sehatii-wams && set -a && . infra/.env && set +a
+   .venv-scripts/bin/python scripts/seed_demo.py --gateway http://<L1-ip> --admin-email "$FIRST_ADMIN_EMAIL" --admin-password "$FIRST_ADMIN_PASSWORD"
+   .venv-scripts/bin/python scripts/smoke_test.py --gateway http://<L1-ip> --consul http://<L1-ip>:8500 | tee docs/deployment-proof/smoke_test.txt
+   .venv-scripts/bin/python scripts/check_deployment.py --consul http://<L1-ip>:8500 --traefik http://<L1-ip>:8080
+   ```
+   The expected results are `SMOKE SUMMARY: 15 passed, 0 failed`, `ALL PASSING: yes` and `DISTINCT HOSTS: 5`.
+
+**At the end:** `docker compose -f docker-compose.infra.yml down`.
+
+---
+
+## L2: auth-service (Windows)
+
+**The day before** (normal PowerShell, then PowerShell as administrator for the firewall)
+
+```powershell
+git clone https://github.com/Bazoun-Abderraouf/sehatii-wams.git
+cd sehatii-wams\services\auth_service
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+As administrator:
+
+```powershell
+New-NetFirewallRule -DisplayName "Sehatii auth" -Direction Inbound -Protocol TCP -LocalPort 8001 -Action Allow
+```
+
+**On the day**
+
+1. `ipconfig`, then take the IPv4 address of the Wi-Fi adapter. This is **my-ip**.
+2. `powershell -ExecutionPolicy Bypass -File ..\..\scripts\netcheck.ps1 -InfraIp <L1-ip>`. Every line must say `OK`.
+3. `powershell -ExecutionPolicy Bypass -File .\run.ps1 -InfraIp <L1-ip> -MyIp <my-ip>`.
+4. On the first run it asks for the **admin email and password** (from the paper). Wait for `auth-service listening on 0.0.0.0:8001`.
+
+**Keep the window open.** Closing it stops the service.
+
+---
+
+## L3: directory-service and its replica (Windows)
+
+**The day before:** the same as L2, in `services\directory_service`. The firewall rule (as administrator):
+
+```powershell
+New-NetFirewallRule -DisplayName "Sehatii directory" -Direction Inbound -Protocol TCP -LocalPort 8002,8012 -Action Allow
+```
+
+**On the day**
+
+1. `ipconfig` → **my-ip**; netcheck as on L2.
+2. First window: `powershell -ExecutionPolicy Bypass -File .\run.ps1 -InfraIp <L1-ip> -MyIp <my-ip>`. Wait for `listening on 0.0.0.0:8002`.
+3. Second window, in the same folder: `powershell -ExecutionPolicy Bypass -File .\run.ps1 -InfraIp <L1-ip> -MyIp <my-ip> -Port 8012`.
+
+**During the demo:** you will be asked to press **Ctrl+C in the second window** (the replica stops), then to run the same command again.
+
+---
+
+## L4: booking-service (Windows)
+
+**The day before:** the same as L2, in `services\booking_service`. The firewall rule: port **8003** (`-DisplayName "Sehatii booking"`).
+
+**On the day:** `ipconfig` → **my-ip**; netcheck; then `powershell -ExecutionPolicy Bypass -File .\run.ps1 -InfraIp <L1-ip> -MyIp <my-ip>`. On the first run it asks for the **RabbitMQ password** (from the paper).
+
+---
+
+## L5: notification-service, API and worker (Windows)
+
+**The day before:** the same as L2, in `services\notification_service`. The firewall rule: port **8004** (`-DisplayName "Sehatii notification"`).
+
+**On the day:** `ipconfig` → **my-ip**; netcheck; then `powershell -ExecutionPolicy Bypass -File .\run.ps1 -InfraIp <L1-ip> -MyIp <my-ip>`. It asks for the **RabbitMQ password**. Wait for `worker ready: queue notifications.appointments ...`.
+
+**During the demo:** you will be asked to press **Ctrl+C** (the API and the worker stop), then to run the same command again.
+
+---
+
+## L6: ui-service (Arch Linux)
+
+**The day before**
+
+```bash
+sudo pacman -S --needed python git
+git clone https://github.com/Bazoun-Abderraouf/sehatii-wams.git ~/sehatii-wams
+cd ~/sehatii-wams/services/ui_service && ./setup.sh
+```
+
+**On the day**
+
+1. `hostname -I` → **my-ip**.
+2. `~/sehatii-wams/scripts/netcheck.sh <L1-ip>`. Every line must say `OK`.
+3. `./run.sh <L1-ip> <my-ip>`. Wait for `listening on 0.0.0.0:8000`.
+
+The site is `http://<L1-ip>/`, opened from any laptop or phone on the hotspot (it goes through Traefik on L1). Always use exactly that address, not another name: the CSRF protection checks it.
+
+---
+
+## If the network changes (rehearsal at home, demo at the university)
+
+Nothing to edit: run the same commands with the new IPs. On L1, `docker compose ... down` then `up -d`. Each service registers again with its new IP. The data (the doctors and patients) stays on each laptop, and the seed can be run again without harm.

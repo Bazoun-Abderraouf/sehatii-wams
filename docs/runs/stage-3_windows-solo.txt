@@ -1,0 +1,65 @@
+# Stage 3, Windows solo test: one Windows 11 PC (Windows PowerShell 5.1, Python 3.13, Docker Desktop) playing every role:
+# Consul, RabbitMQ and Traefik in Docker (docker-compose.infra.yml); the five services started with their run.ps1, each in its own window, advertised on the PC's Wi-Fi IP.
+# Windows solo test, 2026-12-13 20:51, IP 192.168.100.118, Python 3.13
+
+ROLE     EMAIL                           PASSWORD     NAME               SPECIALTY          WILAYA             
+DOCTOR   dr.amine.benali@sehatii.demo    Docteur2026  Dr Amine Benali    Cardiologie        Alger       created
+DOCTOR   dr.sara.khelifi@sehatii.demo    Docteur2026  Dr Sara Khelifi    Pédiatrie          Boumerdès   created
+DOCTOR   dr.karim.haddad@sehatii.demo    Docteur2026  Dr Karim Haddad    Médecine générale  Boumerdès   created
+DOCTOR   dr.nadia.amrani@sehatii.demo    Docteur2026  Dr Nadia Amrani    Dermatologie       Oran        created
+DOCTOR   dr.yacine.mebarki@sehatii.demo  Docteur2026  Dr Yacine Mebarki  Ophtalmologie      Tizi Ouzou  created
+DOCTOR   dr.lina.bouzid@sehatii.demo     Docteur2026  Dr Lina Bouzid     Gynécologie        Alger       created
+DOCTOR   dr.rachid.saidi@sehatii.demo    Docteur2026  Dr Rachid Saïdi    ORL                Oran        created
+DOCTOR   dr.meriem.ait-ali@sehatii.demo  Docteur2026  Dr Meriem Aït Ali  Dentisterie        Tizi Ouzou  created
+PATIENT  patient1@sehatii.demo           Patient2026  Yasmine Belkacem                                  created
+PATIENT  patient2@sehatii.demo           Patient2026  Mohamed Cherif                                    created
+PATIENT  patient3@sehatii.demo           Patient2026  Amel Ziani                                        created
+
+SEED DONE: 8 doctors, 3 patients.
+
+PASS S01 gateway reachable, UI page served (ui@192.168.100.118:8000)
+PASS S02 reference data (specialties >= 10, 58 wilayas) (12 specialties, 58 wilayas)
+PASS S03 register a patient, login, /me role PATIENT (smoke.patient.d977bcc9@sehatii.test)
+PASS S04 401 without token, 403 for the wrong role (401 without token, 403 for a patient)
+PASS S05 search finds a demo doctor (Dr Amine Benali)
+PASS S06 free slots on the next working day (12 slots on 2026-12-14)
+PASS S07 book a slot 201, same slot again 409 SLOT_TAKEN (appointment #1)
+PASS S08 10 parallel bookings of one slot: one 201, nine 409 (status codes {201: 1, 409: 9})
+PASS S09 booking notification via RabbitMQ within 15 s (Rendez-vous confirmé avec Dr Amine Benali le lundi 14 décembre 2026 à 09:00.)
+PASS S10 the doctor sees the appointment (dr.amine.benali@sehatii.demo)
+PASS S11 another patient gets 404 on it
+PASS S12 patient cancels 200, again 409, cancel notification (Rendez-vous du lundi 14 décembre 2026 à 09:00 annulé par le patient.)
+PASS S13 load balancing: >= 2 directory instances answer (directory@192.168.100.118:8002 x5, directory@192.168.100.118:8012 x5)
+PASS S14 refresh token gives a new access token
+PASS S15 Consul lists every service, all passing (auth:1 directory:2 booking:1 notification:1 ui:1)
+SMOKE SUMMARY: 15 passed, 0 failed
+
+Sehatii deployment check, 2026-12-13T20:52:07
+Consul: http://192.168.100.118:8500   Traefik: http://192.168.100.118:8080
+
+Consul leader: 172.21.0.2:8300
+Consul nodes: consul-server-1 (172.21.0.2)
+Consul members: consul-server-1 172.21.0.2 status=1
+Catalog services: auth, booking, consul, directory, notification, ui
+
+SERVICE       INSTANCE ID                        ADDRESS:PORT          HEALTH   TRAEFIK BACKEND                 
+auth          auth-192.168.100.118-8001          192.168.100.118:8001  passing  http://192.168.100.118:8001 (UP)
+directory     directory-192.168.100.118-8002     192.168.100.118:8002  passing  http://192.168.100.118:8002 (UP)
+directory     directory-192.168.100.118-8012     192.168.100.118:8012  passing  http://192.168.100.118:8012 (UP)
+booking       booking-192.168.100.118-8003       192.168.100.118:8003  passing  http://192.168.100.118:8003 (UP)
+notification  notification-192.168.100.118-8004  192.168.100.118:8004  passing  http://192.168.100.118:8004 (UP)
+ui            ui-192.168.100.118-8000            192.168.100.118:8000  passing  http://192.168.100.118:8000 (UP)
+
+Traefik routers:
+  api@internal: PathPrefix(`/api`) -> api@internal [enabled]
+  auth@consulcatalog: PathPrefix(`/api/auth`) -> auth [enabled]
+  booking@consulcatalog: PathPrefix(`/api/booking`) -> booking [enabled]
+  dashboard@internal: PathPrefix(`/`) -> dashboard@internal [enabled]
+  directory@consulcatalog: PathPrefix(`/api/directory`) -> directory [enabled]
+  notification@consulcatalog: PathPrefix(`/api/notifications`) -> notification [enabled]
+  ui@consulcatalog: PathPrefix(`/`) -> ui [enabled]
+
+ALL PASSING: yes
+DISTINCT HOSTS: 1 (192.168.100.118)
+
+written to C:\Users\djamel\Documents\New fool\wams\sehatii-wams\docs\deployment-proof\check_deployment_20261213_205207.txt

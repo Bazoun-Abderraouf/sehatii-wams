@@ -59,7 +59,7 @@ for s in auth directory booking notification ui; do (cd services/${s}_service &&
 ## Repository map
 
 ```
-docs/         WORKLOG, ARCHITECTURE, DEPLOYMENT, diagrams/, report/, presentation/, runs/, deployment-proof/
+docs/         WORKLOG, ARCHITECTURE, DEPLOYMENT, LAPTOP_CARDS, DEMO_SCRIPT, diagrams/, report/, presentation/, runs/, deployment-proof/
 libs/         sehatii_common: Consul, JWT/keys, RabbitMQ helpers, health, instance header, shared settings
 services/     auth_service, directory_service, booking_service, notification_service, ui_service
               (each: manage.py, requirements.txt, .env.example, Dockerfile, setup.sh/.ps1, run.sh/.ps1, project, app, tests)
@@ -71,6 +71,8 @@ scripts/      gen_jwt_keys.py, seed_demo.py, smoke_test.py, check_deployment.py,
 
 - [Architecture and design decisions](docs/ARCHITECTURE.md)
 - [Deployment guide](docs/DEPLOYMENT.md)
+- Laptop cards, one page per machine: [English](docs/LAPTOP_CARDS.en.md), [français](docs/LAPTOP_CARDS.fr.md)
+- Live demo script: [English](docs/DEMO_SCRIPT.en.md), [français](docs/DEMO_SCRIPT.fr.md)
 - [Work log](docs/WORKLOG.md)
 - Technical report (French): [docs/report/rapport.pdf](docs/report/rapport.pdf)
 

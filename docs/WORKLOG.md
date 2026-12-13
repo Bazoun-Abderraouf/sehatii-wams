@@ -103,3 +103,11 @@ Note on the compose build there: the development container reaches PyPI only thr
 - Green after one fix round, which was a documentation fix.
 - Report updated to 1.0 with these results.
 - Pending from Raouf: the manual async test (worker stop / start) confirmation; the other members' names for the cover.
+
+## 13 December 2026, repository and stage 3 (Windows)
+
+- The repository history was squashed into one commit for the submission (`1891dc8`); the earlier history is archived in a private backup.
+- Report 1.0 submitted on 13 December, 12:00.
+- **Windows solo test** (Djamel Eddine's PC: Windows PowerShell 5.1, Python 3.13, Docker Desktop): the infrastructure in Docker (`docker-compose.infra.yml`) and the five services started with their real `setup.ps1` and `run.ps1`, each in its own window, advertised on the PC's Wi-Fi IP, plus the directory replica on 8012. Seed: 8 doctors, 3 patients. **SMOKE SUMMARY: 15 passed, 0 failed**; `check_deployment.py`: ALL PASSING, `DISTINCT HOSTS: 1` (one PC, as expected). Output: `docs/runs/stage-3_windows-solo.txt`. This replaces the two-machine dry run: it exercises every Windows script and the container-to-host path that the laptops use; only the Wi-Fi between machines remains for the 14th.
+- Service windows showed only expected warnings (the smoke test's 403 and 409 checks, a 404 on the admin's profile lookup for a new account). The browser's `/favicon.ico` 404 is silenced by an empty icon in `base.html`.
+- Added `docs/LAPTOP_CARDS.en.md` / `.fr.md` (one page per laptop, with what to prepare the day before) and `docs/DEMO_SCRIPT.en.md` / `.fr.md` (a 12-minute live demo on the six laptops, with the resilience scenarios and fallbacks). README links them.
