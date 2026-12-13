@@ -4,7 +4,7 @@ Date: <to fill> · Network: <hotspot / router name> · Infra laptop (L1) IP: <to
 
 | Laptop | Owner | OS | Service | IP | Port(s) | Consul health |
 |---|---|---|---|---|---|---|
-| L1 | Raouf | Fedora | Consul, RabbitMQ, Traefik (Docker) | | 80, 8080, 8500, 5672, 15672 | n/a |
+| L1 | | Windows (Docker Desktop) | Consul, RabbitMQ, Traefik (Docker) | | 80, 8080, 8500, 5672, 15672 | n/a |
 | L2 | | Windows | auth-service | | 8001 | |
 | L3 | | Windows | directory-service (instance 1 and replica) | | 8002, 8012 | |
 | L4 | | Windows | booking-service | | 8003 | |

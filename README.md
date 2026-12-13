@@ -35,7 +35,7 @@ python3 -m venv .venv-scripts && .venv-scripts/bin/pip install requests
 
 Then open http://localhost (UI), http://localhost:8500 (Consul), http://localhost:8080 (Traefik), http://localhost:15672 (RabbitMQ, user `sehatii`).
 
-Multi-server deployment (one service per laptop): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Multi-server deployment (one service per laptop): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). On a Windows infrastructure laptop, `infra\start-infra.ps1` starts Consul, RabbitMQ and Traefik, and `scripts\run_checks.ps1 -InfraIp <ip> -Seed` seeds the demo data and runs the smoke test and the deployment check.
 
 ## Demo accounts (created by `scripts/seed_demo.py`)
 
@@ -59,12 +59,13 @@ for s in auth directory booking notification ui; do (cd services/${s}_service &&
 ## Repository map
 
 ```
-docs/         WORKLOG, ARCHITECTURE, DEPLOYMENT, LAPTOP_CARDS, DEMO_SCRIPT, diagrams/, report/, presentation/, runs/, deployment-proof/
+docs/         WORKLOG, ARCHITECTURE, DEPLOYMENT, LAPTOP_CARDS, DEMO_SCRIPT, TEAM_GUIDE, diagrams/ (FR and *_en.png),
+              report/, presentation/ (slides FR/EN, build_slides.py), runs/, deployment-proof/
 libs/         sehatii_common: Consul, JWT/keys, RabbitMQ helpers, health, instance header, shared settings
 services/     auth_service, directory_service, booking_service, notification_service, ui_service
               (each: manage.py, requirements.txt, .env.example, Dockerfile, setup.sh/.ps1, run.sh/.ps1, project, app, tests)
-infra/        docker-compose.yml (everything, one machine), docker-compose.infra.yml (infra laptop), traefik/traefik.yml
-scripts/      gen_jwt_keys.py, seed_demo.py, smoke_test.py, check_deployment.py, netcheck.sh/.ps1, dev/stub_consul.py
+infra/        docker-compose.yml (everything, one machine), docker-compose.infra.yml (infra laptop), start-infra.ps1, traefik/traefik.yml
+scripts/      gen_jwt_keys.py, seed_demo.py, smoke_test.py, check_deployment.py, run_checks.ps1, netcheck.sh/.ps1, dev/stub_consul.py
 ```
 
 ## Documentation
@@ -73,6 +74,9 @@ scripts/      gen_jwt_keys.py, seed_demo.py, smoke_test.py, check_deployment.py,
 - [Deployment guide](docs/DEPLOYMENT.md)
 - Laptop cards, one page per machine: [English](docs/LAPTOP_CARDS.en.md), [français](docs/LAPTOP_CARDS.fr.md)
 - Live demo script: [English](docs/DEMO_SCRIPT.en.md), [français](docs/DEMO_SCRIPT.fr.md)
+- Team guide (the whole project explained, likely questions): [English](docs/TEAM_GUIDE.en.md), [français](docs/TEAM_GUIDE.fr.md)
+- Slides: français [pptx](docs/presentation/presentation_fr.pptx) / [pdf](docs/presentation/presentation_fr.pdf), English [pptx](docs/presentation/presentation_en.pptx) / [pdf](docs/presentation/presentation_en.pdf)
+- Diagrams: French `docs/diagrams/*.png`, English `docs/diagrams/*_en.png`
 - [Work log](docs/WORKLOG.md)
 - Technical report (French): [docs/report/rapport.pdf](docs/report/rapport.pdf)
 

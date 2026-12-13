@@ -71,7 +71,7 @@ Useful commands: `docker compose logs --tail=80 <service>`, `docker compose rest
 
 | Laptop | OS | Runs | Ports to open |
 |---|---|---|---|
-| L1, infra | Fedora | Docker: Consul, RabbitMQ, Traefik (`infra/docker-compose.infra.yml`) | 80, 8080, 8500, 8600/udp, 5672, 15672 |
+| L1, infra | Windows with Docker Desktop (or Fedora with Docker Engine) | Docker: Consul, RabbitMQ, Traefik (`infra/docker-compose.infra.yml`) | 80, 8080, 8500, 8600/udp, 5672, 15672 |
 | L2 | Windows | auth-service | 8001 |
 | L3 | Windows | directory-service, instance 1 (8002) and its replica (8012) | 8002, 8012 |
 | L4 | Windows | booking-service | 8003 |
@@ -118,6 +118,14 @@ Close and reopen PowerShell after installing, so `py` and `git` are on the PATH.
 sudo pacman -S --needed python git
 # if a firewall is active (ufw or firewalld), open 8000; Arch has none by default
 ```
+
+**Windows infra laptop (L1):** Docker Desktop running, Python 3.13 and Git; firewall rule in an administrator PowerShell:
+
+```powershell
+New-NetFirewallRule -DisplayName "Sehatii infra" -Direction Inbound -Protocol TCP -LocalPort 80,8080,8500,5672,15672 -Action Allow
+```
+
+Then `infra\start-infra.ps1` does step B2, and `scripts\run_checks.ps1 -InfraIp <L1-ip> -Seed` does step B5 (see [LAPTOP_CARDS.en.md](LAPTOP_CARDS.en.md), card L1). The bash commands below are for a Fedora L1.
 
 **Fedora infra laptop (L1):**
 

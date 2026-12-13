@@ -6,11 +6,11 @@ Ces fiches sont la version courte de [DEPLOYMENT.md](DEPLOYMENT.md), partie B. C
 
 ## Avant le jour J (à la maison, avec une bonne connexion)
 
-Chaque portable télécharge ce dont il a besoin **la veille** : les paquets Python (`setup`) et, sur L1, les images Docker. Le jour J, le point d'accès peut être lent ou limité en données.
+Chaque portable télécharge ce dont il a besoin **la veille** : les paquets Python (`setup`) et, sur L1, Docker Desktop et les images Docker. Le jour J, le point d'accès peut être lent ou limité en données.
 
 | Portable | Système | Service | Port(s) | Opérateur |
 |---|---|---|---|---|
-| L1, infra | Fedora | Consul, RabbitMQ, Traefik (Docker) | 80, 8080, 8500, 5672, 15672 | Abderraouf |
+| L1, infra | Windows + Docker Desktop | Consul, RabbitMQ, Traefik (Docker) | 80, 8080, 8500, 5672, 15672 | le présentateur (recommandé : le portable de Djamel Eddine, où cette configuration a déjà passé le test complet) |
 | L2 | Windows | auth-service | 8001 | |
 | L3 | Windows | directory-service + sa réplique | 8002, 8012 | |
 | L4 | Windows | booking-service | 8003 | |
@@ -27,40 +27,46 @@ Uniquement des lettres et des chiffres.
 
 ---
 
-## L1 : infrastructure (Fedora)
+## L1 : infrastructure (Windows, Docker Desktop)
+
+L1 est aussi le meilleur portable pour le présentateur : le site, Consul, Traefik et RabbitMQ sont tous ouverts dans son navigateur.
 
 **La veille**
 
-```bash
-git clone https://github.com/Bazoun-Abderraouf/sehatii-wams.git ~/sehatii-wams
-cd ~/sehatii-wams/infra
-cp .env.example .env && nano .env      # RABBITMQ_PASSWORD, FIRST_ADMIN_EMAIL, FIRST_ADMIN_PASSWORD (ceux de la feuille), DJANGO_SECRET_KEY
-docker compose -f docker-compose.infra.yml pull
-cd ~/sehatii-wams && python3 -m venv .venv-scripts && .venv-scripts/bin/pip install requests
-```
-
-**Le jour J**
-
-1. Trouver son IP : `hostname -I` (la première adresse). L'écrire sur la feuille comme **IP-L1** et la donner à tout le monde.
-2. Ouvrir le pare-feu (valable jusqu'au prochain redémarrage) :
-   ```bash
-   sudo firewall-cmd --add-port={80,8080,8500,5672,15672}/tcp --add-port=8600/udp
+1. **Docker Desktop :** installé et affichant « Engine running ». S'il manque : `winget install -e --id Docker.DockerDesktop`, redémarrer, lancer Docker Desktop, et accepter l'installation de WSL qu'il demande. C'est un gros téléchargement ; à faire ce soir.
+2. **Python et Git :** `winget install -e --id Python.Python.3.13` et `winget install -e --id Git.Git`, puis rouvrir PowerShell.
+3. **Le code, les images et les paquets Python des scripts :**
+   ```powershell
+   git clone https://github.com/Bazoun-Abderraouf/sehatii-wams.git
+   cd sehatii-wams
+   docker compose -f infra\docker-compose.infra.yml pull
+   py -3.13 -m venv .venv-scripts
+   .\.venv-scripts\Scripts\python.exe -m pip install requests
    ```
-3. Démarrer l'infrastructure :
-   ```bash
-   cd ~/sehatii-wams/infra && docker compose -f docker-compose.infra.yml up -d && docker compose -f docker-compose.infra.yml ps
+4. **La règle de pare-feu,** dans PowerShell « Exécuter en tant qu'administrateur » :
+   ```powershell
+   New-NetFirewallRule -DisplayName "Sehatii infra" -Direction Inbound -Protocol TCP -LocalPort 80,8080,8500,5672,15672 -Action Allow
    ```
-4. Ouvrir dans le navigateur : Consul `http://<IP-L1>:8500`, Traefik `http://<IP-L1>:8080`, RabbitMQ `http://<IP-L1>:15672` (utilisateur `sehatii`).
-5. Quand L2 à L6 sont tous verts dans Consul, lancer le seed et les tests :
-   ```bash
-   cd ~/sehatii-wams && set -a && . infra/.env && set +a
-   .venv-scripts/bin/python scripts/seed_demo.py --gateway http://<IP-L1> --admin-email "$FIRST_ADMIN_EMAIL" --admin-password "$FIRST_ADMIN_PASSWORD"
-   .venv-scripts/bin/python scripts/smoke_test.py --gateway http://<IP-L1> --consul http://<IP-L1>:8500 | tee docs/deployment-proof/smoke_test.txt
-   .venv-scripts/bin/python scripts/check_deployment.py --consul http://<IP-L1>:8500 --traefik http://<IP-L1>:8080
-   ```
-   Résultats attendus : `SMOKE SUMMARY: 15 passed, 0 failed`, `ALL PASSING: yes` et `DISTINCT HOSTS: 5`.
 
-**À la fin :** `docker compose -f docker-compose.infra.yml down`.
+**Le jour J** (dans le dossier `sehatii-wams`, PowerShell normal)
+
+1. Lancer Docker Desktop et attendre « Engine running ».
+2. Démarrer l'infrastructure :
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\infra\start-infra.ps1
+   ```
+   La première fois, il demande le mot de passe RabbitMQ, puis l'e-mail et le mot de passe de l'administrateur (ceux de la feuille). À la fin, il affiche **IP-L1** et les quatre adresses. Donner IP-L1 à tout le monde.
+3. Ouvrir les quatre adresses dans le navigateur : le site, Consul, Traefik, RabbitMQ (utilisateur `sehatii`).
+4. Quand L2 à L6 sont tous verts dans Consul, lancer le seed et les tests :
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\run_checks.ps1 -InfraIp <IP-L1> -Seed
+   ```
+   Résultats attendus : `SMOKE SUMMARY: 15 passed, 0 failed`, `ALL PASSING: yes` et `DISTINCT HOSTS: 5`. Les sorties sont enregistrées dans `docs\deployment-proof\`.
+5. Pour retester plus tard, par exemple en direct à la fin de la démo, lancer la même commande **sans** `-Seed`.
+
+**À la fin :** `docker compose -f infra\docker-compose.infra.yml down`.
+
+**Si L1 est plutôt un portable Linux** (Fedora avec Docker Engine) : les commandes bash sont dans DEPLOYMENT.md, parties B1, B2 et B5.
 
 ---
 
@@ -149,4 +155,4 @@ Le site est `http://<IP-L1>/`, ouvert depuis n'importe quel portable ou téléph
 
 ## Si le réseau change (répétition à la maison, démo à l'université)
 
-Rien à modifier : relancer les mêmes commandes avec les nouvelles IP. Sur L1, `docker compose ... down` puis `up -d`. Chaque service se réenregistre avec sa nouvelle IP. Les données (médecins et patients) restent sur chaque portable, et le seed peut être relancé sans risque.
+Rien à modifier : relancer les mêmes commandes avec les nouvelles IP. Sur L1, `docker compose -f infra\docker-compose.infra.yml down`, puis relancer `start-infra.ps1`. Chaque service se réenregistre avec sa nouvelle IP. Les données (médecins et patients) restent sur chaque portable, et le seed peut être relancé sans risque.

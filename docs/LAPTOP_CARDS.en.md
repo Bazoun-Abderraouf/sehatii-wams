@@ -6,11 +6,11 @@ These cards are the short version of [DEPLOYMENT.md](DEPLOYMENT.md), part B. Eac
 
 ## Before the day (at home, with a good internet connection)
 
-Every laptop downloads what it needs **the day before**: the Python packages (`setup`) and, on L1, the Docker images. On the day, the hotspot may be slow or have little data.
+Every laptop downloads what it needs **the day before**: the Python packages (`setup`) and, on L1, Docker Desktop and the Docker images. On the day, the hotspot may be slow or have little data.
 
 | Laptop | OS | Service | Port(s) | Operator |
 |---|---|---|---|---|
-| L1, infra | Fedora | Consul, RabbitMQ, Traefik (Docker) | 80, 8080, 8500, 5672, 15672 | Abderraouf |
+| L1, infra | Windows + Docker Desktop | Consul, RabbitMQ, Traefik (Docker) | 80, 8080, 8500, 5672, 15672 | the presenter (recommended: Djamel Eddine's laptop, where this setup already passed the full test) |
 | L2 | Windows | auth-service | 8001 | |
 | L3 | Windows | directory-service + its replica | 8002, 8012 | |
 | L4 | Windows | booking-service | 8003 | |
@@ -27,40 +27,46 @@ Use letters and digits only.
 
 ---
 
-## L1: infrastructure (Fedora)
+## L1: infrastructure (Windows, Docker Desktop)
+
+L1 is also the best laptop for the presenter: the site, Consul, Traefik and RabbitMQ are all open in its browser.
 
 **The day before**
 
-```bash
-git clone https://github.com/Bazoun-Abderraouf/sehatii-wams.git ~/sehatii-wams
-cd ~/sehatii-wams/infra
-cp .env.example .env && nano .env      # RABBITMQ_PASSWORD, FIRST_ADMIN_EMAIL, FIRST_ADMIN_PASSWORD (the ones on the paper), DJANGO_SECRET_KEY
-docker compose -f docker-compose.infra.yml pull
-cd ~/sehatii-wams && python3 -m venv .venv-scripts && .venv-scripts/bin/pip install requests
-```
-
-**On the day**
-
-1. Find your IP: `hostname -I` (the first address). Write it on the paper as **L1-ip** and tell everyone.
-2. Open the firewall (it lasts until the next reboot):
-   ```bash
-   sudo firewall-cmd --add-port={80,8080,8500,5672,15672}/tcp --add-port=8600/udp
+1. **Docker Desktop:** installed and showing "Engine running". If it's missing: `winget install -e --id Docker.DockerDesktop`, restart, start Docker Desktop, and accept the WSL installation it asks for. It's a large download; do it tonight.
+2. **Python and Git:** `winget install -e --id Python.Python.3.13` and `winget install -e --id Git.Git`, then reopen PowerShell.
+3. **The code, the images and the scripts' Python packages:**
+   ```powershell
+   git clone https://github.com/Bazoun-Abderraouf/sehatii-wams.git
+   cd sehatii-wams
+   docker compose -f infra\docker-compose.infra.yml pull
+   py -3.13 -m venv .venv-scripts
+   .\.venv-scripts\Scripts\python.exe -m pip install requests
    ```
-3. Start the infrastructure:
-   ```bash
-   cd ~/sehatii-wams/infra && docker compose -f docker-compose.infra.yml up -d && docker compose -f docker-compose.infra.yml ps
+4. **The firewall rule,** in PowerShell "Run as administrator":
+   ```powershell
+   New-NetFirewallRule -DisplayName "Sehatii infra" -Direction Inbound -Protocol TCP -LocalPort 80,8080,8500,5672,15672 -Action Allow
    ```
-4. Open in the browser: Consul `http://<L1-ip>:8500`, Traefik `http://<L1-ip>:8080`, RabbitMQ `http://<L1-ip>:15672` (user `sehatii`).
-5. When L2 to L6 are all green in Consul, seed and test:
-   ```bash
-   cd ~/sehatii-wams && set -a && . infra/.env && set +a
-   .venv-scripts/bin/python scripts/seed_demo.py --gateway http://<L1-ip> --admin-email "$FIRST_ADMIN_EMAIL" --admin-password "$FIRST_ADMIN_PASSWORD"
-   .venv-scripts/bin/python scripts/smoke_test.py --gateway http://<L1-ip> --consul http://<L1-ip>:8500 | tee docs/deployment-proof/smoke_test.txt
-   .venv-scripts/bin/python scripts/check_deployment.py --consul http://<L1-ip>:8500 --traefik http://<L1-ip>:8080
-   ```
-   The expected results are `SMOKE SUMMARY: 15 passed, 0 failed`, `ALL PASSING: yes` and `DISTINCT HOSTS: 5`.
 
-**At the end:** `docker compose -f docker-compose.infra.yml down`.
+**On the day** (in the `sehatii-wams` folder, normal PowerShell)
+
+1. Start Docker Desktop and wait for "Engine running".
+2. Start the infrastructure:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\infra\start-infra.ps1
+   ```
+   The first time, it asks for the RabbitMQ password and the admin email and password (from the paper). At the end, it prints **L1-ip** and the four addresses. Give L1-ip to everyone.
+3. Open the four addresses in the browser: the site, Consul, Traefik, RabbitMQ (user `sehatii`).
+4. When L2 to L6 are all green in Consul, seed and test:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\run_checks.ps1 -InfraIp <L1-ip> -Seed
+   ```
+   The expected results are `SMOKE SUMMARY: 15 passed, 0 failed`, `ALL PASSING: yes` and `DISTINCT HOSTS: 5`. The outputs are saved in `docs\deployment-proof\`.
+5. To test again later, for example live at the end of the demo, run the same command **without** `-Seed`.
+
+**At the end:** `docker compose -f infra\docker-compose.infra.yml down`.
+
+**If L1 is a Linux laptop instead** (Fedora with Docker Engine): the bash commands are in DEPLOYMENT.md, parts B1, B2 and B5.
 
 ---
 
@@ -149,4 +155,4 @@ The site is `http://<L1-ip>/`, opened from any laptop or phone on the hotspot (i
 
 ## If the network changes (rehearsal at home, demo at the university)
 
-Nothing to edit: run the same commands with the new IPs. On L1, `docker compose ... down` then `up -d`. Each service registers again with its new IP. The data (the doctors and patients) stays on each laptop, and the seed can be run again without harm.
+Nothing to edit: run the same commands with the new IPs. On L1, `docker compose -f infra\docker-compose.infra.yml down`, then `start-infra.ps1` again. Each service registers again with its new IP. The data (the doctors and patients) stays on each laptop, and the seed can be run again without harm.

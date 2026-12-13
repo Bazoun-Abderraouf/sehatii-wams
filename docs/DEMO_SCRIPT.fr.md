@@ -6,7 +6,7 @@ La démo tourne sur le vrai déploiement multi-serveurs : six portables, un serv
 
 ## Avant l'arrivée du jury (check-list)
 
-- Les six portables sont sur le point d'accès. Sur L1, `smoke_test.py` a affiché `15 passed, 0 failed` et `check_deployment.py` a affiché `DISTINCT HOSTS: 5`.
+- Les six portables sont sur le point d'accès. Sur L1, `run_checks.ps1 -Seed` a affiché `15 passed, 0 failed` et `DISTINCT HOSTS: 5`.
 - **Le smoke test crée un patient de test et quelques rendez-vous.** Ce n'est pas gênant, mais relancez le seed **après** toute répétition, pour que les médecins existent.
 - **Onglets ouverts sur le portable projeté :**
   1. `http://<IP-L1>/` (le site) ;
@@ -20,6 +20,18 @@ La démo tourne sur le vrai déploiement multi-serveurs : six portables, un serv
   - médecin `dr.amine.benali@sehatii.demo` / `Docteur2026` ;
   - l'administrateur, celui de la feuille.
 - **Choisir la date de réservation la veille :** un jour ouvrable (dimanche à jeudi), pas aujourd'hui, pour qu'aucun créneau ne soit passé. Utiliser la même date pendant toute la démo.
+
+## Comment les slides s'insèrent (environ 14 minutes au total)
+
+Les slides sont dans `docs/presentation/` (`presentation_fr.pptx` / `.pdf`, anglais : `presentation_en`). La démo est la présentation ; les slides l'encadrent.
+
+| Quand | Slides | Quoi |
+|---|---|---|
+| 0:00 à 2:30 | 1 à 5 | Titre et équipe, le problème, ce que fait l'application, l'architecture, les cinq services. Cela remplace l'étape 1 du déroulé |
+| 2:30 à 12:30 | aller à la 12 | Dans PowerPoint, taper `12` puis Entrée. Puis dérouler les étapes 2 à 12, chacune environ 1 minute 30 plus tard que l'heure du tableau |
+| 12:30 à 13:30 | 13, 14 | Les limites et perspectives, puis « Questions ? » |
+
+Les slides 6 à 11 (sécurité, réservation, flux asynchrone, découverte, déploiement, tests) ne sont pas présentées une par une : la démo montre chacun de ces points en direct. Gardez-les pour les questions : quand le jury pose une question sur l'un d'eux, tapez son numéro puis Entrée. Si le temps manque, sautez d'abord l'étape 11 (les pages admin), puis l'étape 8 (l'annulation).
 
 ## Le déroulé
 
@@ -36,7 +48,7 @@ La démo tourne sur le vrai déploiement multi-serveurs : six portables, un serv
 | 9 | 7:30 | Présentateur, **L5** | « L5, arrête ton service » → L5 appuie sur Ctrl+C. Réserver un autre créneau en `patient1` : **ça marche toujours**. L'onglet RabbitMQ montre **1 message Ready**. « L5, relance » → le message est consommé et la notification apparaît | « C'est le couplage faible : booking n'attend pas notification. Le message attend en sécurité dans la file. Et si RabbitMQ lui-même était arrêté, booking garde l'événement dans une table outbox et le publie plus tard. » |
 | 10 | 9:00 | Présentateur, **L3** | « L3, arrête la réplique » → Ctrl+C dans la deuxième fenêtre de L3. Consul : une instance de directory passe au rouge. Recherche sur le site : **ça marche toujours** | « Le health check de Consul retire l'instance morte, et Traefik et booking n'utilisent que les instances saines. C'est la résilience par la redondance. » L3 la relance ensuite. |
 | 11 | 10:00 | Présentateur | Se connecter en administrateur : page **Système** (la vue en direct de Consul), puis **Médecins** (créer un médecin, s'il reste du temps) | « La page d'administration lit le registre en direct. » |
-| 12 | 10:45 | L1 | Lancer `smoke_test.py` et `check_deployment.py` en direct, si possible au projecteur | `15 passed, 0 failed` et `DISTINCT HOSTS: 5` : « Toutes les vérifications en un seul passage, sur cinq machines distinctes. » |
+| 12 | 10:45 | L1 | Lancer les vérifications en direct, au projecteur : `powershell -ExecutionPolicy Bypass -File .\scripts\run_checks.ps1 -InfraIp <IP-L1>` (smoke test + vérification du déploiement, environ 30 secondes) | `15 passed, 0 failed` et `DISTINCT HOSTS: 5` : « Toutes les vérifications en un seul passage, sur cinq machines distinctes. » |
 | 13 | 11:30 | Présentateur | Conclusion : ce qui est réalisé, les limites (HTTP sur le réseau local, un seul serveur Consul, SQLite par service) et les perspectives | Questions. |
 
 ## Si quelque chose échoue pendant la démo
@@ -47,4 +59,4 @@ La démo tourne sur le vrai déploiement multi-serveurs : six portables, un serv
 | La notification n'apparaît pas | Montrer la file RabbitMQ (le message y est), vérifier la fenêtre de L5 (« worker ready »), et continuer |
 | Le site affiche « Service momentanément indisponible » | C'est la page d'erreur prévue par l'interface. Le dire, et montrer dans Consul quel service est rouge |
 | Un POST donne 403 CSRF | La page n'a pas été ouverte en `http://<IP-L1>/` : la rouvrir avec exactement cette adresse |
-| Le réseau tombe complètement | Tout lancer sur L1 avec `docker compose up -d` (DEPLOYMENT.md partie A), et montrer `docs/deployment-proof/` comme preuve du déploiement multi-serveurs |
+| Le réseau tombe complètement | Tout lancer sur L1 avec `docker compose -f infra\docker-compose.yml up -d --build` (DEPLOYMENT.md partie A ; il faut les images des services, donc les construire une fois la veille), et montrer `docs/deployment-proof/` comme preuve du déploiement multi-serveurs |

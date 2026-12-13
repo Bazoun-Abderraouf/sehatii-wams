@@ -6,7 +6,7 @@ The demo runs on the real multi-server deployment: six laptops, one service each
 
 ## Before the jury arrives (checklist)
 
-- All six laptops are on the hotspot. On L1, `smoke_test.py` printed `15 passed, 0 failed` and `check_deployment.py` printed `DISTINCT HOSTS: 5`.
+- All six laptops are on the hotspot. On L1, `run_checks.ps1 -Seed` printed `15 passed, 0 failed` and `DISTINCT HOSTS: 5`.
 - **The smoke test creates a test patient and a few appointments.** That's fine, but run the seed **after** any rehearsal, so the doctors exist.
 - **Browser tabs open on the projected laptop:**
   1. `http://<L1-ip>/` (the site);
@@ -20,6 +20,18 @@ The demo runs on the real multi-server deployment: six laptops, one service each
   - doctor `dr.amine.benali@sehatii.demo` / `Docteur2026`;
   - the admin, from the paper.
 - **Pick the booking date the evening before:** a working day (Sunday to Thursday), not today, so no slot has passed. Use the same date all through the demo.
+
+## How the slides fit in (about 14 minutes in total)
+
+The slides are in `docs/presentation/` (`presentation_en.pptx` / `.pdf`, French: `presentation_fr`). The demo itself is the presentation; the slides frame it.
+
+| When | Slides | What |
+|---|---|---|
+| 0:00 to 2:30 | 1 to 5 | Title and team, the problem, what the application does, the architecture, the five services. This replaces step 1 of the script |
+| 2:30 to 12:30 | jump to 12 | In PowerPoint, type `12` then Enter. Then run steps 2 to 12 of the script, each about 1 minute 30 seconds later than its time in the table |
+| 12:30 to 13:30 | 13, 14 | The limits and perspectives, then "Questions?" |
+
+Slides 6 to 11 (security, booking, asynchronous flow, discovery, deployment, tests) are not presented one by one: the demo shows each of those points live. Keep them for the questions: when the jury asks about one of them, type its number and Enter. If time is short, skip step 11 (the admin pages) first, then step 8 (the cancellation).
 
 ## The script
 
@@ -36,7 +48,7 @@ The demo runs on the real multi-server deployment: six laptops, one service each
 | 9 | 7:30 | Presenter, **L5** | "L5, please stop your service" → L5 presses Ctrl+C. Book another slot as `patient1`: **it still works**. The RabbitMQ tab shows **1 message Ready**. "L5, start again" → the message is consumed and the notification appears | "That's loose coupling: booking doesn't wait for notification. The message waits safely in the queue. And if RabbitMQ itself were down, booking keeps the event in an outbox table and publishes it later." |
 | 10 | 9:00 | Presenter, **L3** | "L3, stop the replica" → Ctrl+C in L3's second window. Consul: one directory instance turns red. Search on the site: **still works** | "Consul's health check removes the dead instance, and Traefik and booking only use healthy ones. That's resilience through redundancy." L3 then restarts it. |
 | 11 | 10:00 | Presenter | Log in as the admin: **Système** page (the live view of Consul), then **Médecins** (create a doctor, if time allows) | "The admin page reads the registry live." |
-| 12 | 10:45 | L1 | Run `smoke_test.py` and `check_deployment.py` live, on the projector if possible | `15 passed, 0 failed` and `DISTINCT HOSTS: 5`: "Every check in one run, on five separate machines." |
+| 12 | 10:45 | L1 | Run the checks live, on the projector: `powershell -ExecutionPolicy Bypass -File .\scripts\run_checks.ps1 -InfraIp <L1-ip>` (smoke test + deployment check, about 30 seconds) | `15 passed, 0 failed` and `DISTINCT HOSTS: 5`: "Every check in one run, on five separate machines." |
 | 13 | 11:30 | Presenter | Conclusion: what's built, the limits (HTTP on the LAN, a single Consul server, SQLite per service) and the perspectives | Questions. |
 
 ## If something fails during the demo
@@ -47,4 +59,4 @@ The demo runs on the real multi-server deployment: six laptops, one service each
 | The notification doesn't appear | Show the RabbitMQ queue (the message is there), check L5's window ("worker ready"), and continue |
 | The site shows "Service momentanément indisponible" | That's the UI's friendly page. Say so, and show which service is red in Consul |
 | A POST gives 403 CSRF | The page wasn't opened as `http://<L1-ip>/`: reopen it with exactly that address |
-| The network fails completely | Run everything on L1 with `docker compose up -d` (DEPLOYMENT.md part A), and show `docs/deployment-proof/` as the proof of the multi-server run |
+| The network fails completely | Run everything on L1 with `docker compose -f infra\docker-compose.yml up -d --build` (DEPLOYMENT.md part A; it needs the service images, so build them once the evening before), and show `docs/deployment-proof/` as the proof of the multi-server run |
