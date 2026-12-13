@@ -65,12 +65,13 @@ EN = {
     "contrainte unique partielle → 409 si déjà pris": "partial unique constraint → 409 if taken",
     "« Rendez-vous confirmé »": "\"Appointment confirmed\"",
     "Notification asynchrone (RabbitMQ)": "Asynchronous notification (RabbitMQ)",
-    "file notifications.appointments": "queue notifications.appointments",
+    "file\nnotifications.appointments": "queue\nnotifications.appointments",
     "après commit : publish_pending()": "after commit: publish_pending()",
     "outbox.published_at = maintenant": "outbox.published_at = now",
     "livraison (prefetch_count=1)": "delivery (prefetch_count=1)",
-    "get_or_create(event_id, destinataire) x2": "get_or_create(event_id, recipient) x2",
+    "get_or_create(event_id,\ndestinataire) x2": "get_or_create(event_id,\nrecipient) x2",
     "basic_ack (manuel)": "basic_ack (manual)",
+    "badge : GET /api/notifications/\nunread-count/": "badge: GET /api/notifications/\nunread-count/",
 }
 
 
@@ -186,28 +187,43 @@ def deployment():
     save(fig, "deployment.png")
 
 
-def sequence(name, title, actors, steps, height=None):
+def sequence(name, title, actors, steps, height=None, col=2.6, box_h=0.6, last_label_left=False):
+    """A sequence diagram. Actor labels and step labels may hold a line break;
+    a two-line step label gets extra vertical room."""
     n = len(steps)
-    h = height or (2.0 + 0.55 * n)
-    w = 2.6 * len(actors) + 0.6
+    extra = sum(0.25 for s in steps if "\n" in t(s[2]))
+    h = height or (2.0 + 0.55 * n + extra + (box_h - 0.6))
+    w = col * len(actors) + 0.6
     fig, ax = canvas(w, h, title)
     xs = {}
+    top = h - 0.75 - box_h
+    last = actors[-1][0]
     for i, (key, label, color) in enumerate(actors):
-        x = 0.6 + i * 2.6
-        xs[key] = x + 1.0
-        box(ax, x, h - 1.35, 2.0, 0.6, label, "", color, fs=8.5)
-        ax.plot([x + 1.0, x + 1.0], [0.3, h - 1.35], color="#cbd5e1", lw=1, ls="--", zorder=0)
-    y = h - 1.85
+        x = 0.6 + i * col
+        bw = col - 0.6
+        xs[key] = x + bw / 2
+        box(ax, x, top, bw, box_h, label, "", color, fs=8.5)
+        ax.plot([x + bw / 2, x + bw / 2], [0.3, top], color="#cbd5e1", lw=1, ls="--", zorder=0)
+    y = top - 0.5
     for i, (a, b, text, color, dashed) in enumerate(steps, 1):
         label = f"{i}. {t(text)}"
+        if "\n" in label:
+            y -= 0.25
         if a == b:
             ax.add_patch(FancyArrowPatch((xs[a], y), (xs[a], y - 0.3), arrowstyle="-|>", mutation_scale=10,
                                          connectionstyle="arc3,rad=-1.6", color=color, lw=1.3))
-            ax.text(xs[a] + 0.35, y - 0.12, label, fontsize=8, color=color, va="center")
+            if a == last and last_label_left:
+                ax.text(xs[a] - 0.15, y - 0.12, label, fontsize=8, color=color, va="center", ha="right")
+            else:
+                ax.text(xs[a] + 0.35, y - 0.12, label, fontsize=8, color=color, va="center")
         else:
             arrow(ax, (xs[a], y), (xs[b], y), "", color, ls="--" if dashed else "-", lw=1.3)
-            ax.text((xs[a] + xs[b]) / 2, y + 0.11, label, ha="center", fontsize=8, color=color,
-                    bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9))
+            if "\n" in label:
+                ax.text((xs[a] + xs[b]) / 2, y + 0.07, label, ha="center", va="bottom", fontsize=8, color=color,
+                        linespacing=1.3, bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9))
+            else:
+                ax.text((xs[a] + xs[b]) / 2, y + 0.11, label, ha="center", fontsize=8, color=color,
+                        bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9))
         y -= 0.55
     save(fig, name)
 
@@ -243,18 +259,18 @@ def sequences():
         ("ui", "b", "« Rendez-vous confirmé »", TEAL, True),
     ])
     sequence("seq_async.png", "Notification asynchrone (RabbitMQ)", [
-        ("bk", "booking-service", TEAL), ("x", "exchange sehatii.events", ORANGE),
-        ("q", "file notifications.appointments", ORANGE), ("w", "worker notification", TEAL),
-        ("db", "SQLite notification", GREY), ("ui", "ui-service", TEAL)], [
+        ("bk", "booking-service", TEAL), ("x", "exchange\nsehatii.events", ORANGE),
+        ("q", "file\nnotifications.appointments", ORANGE), ("w", "notification\n(worker)", TEAL),
+        ("db", "notification\n(SQLite)", GREY), ("ui", "ui-service", TEAL)], [
         ("bk", "bk", "après commit : publish_pending()", TEAL, False),
-        ("bk", "x", "basic_publish appointment.booked (delivery_mode=2, confirm)", ORANGE, False),
+        ("bk", "x", "basic_publish appointment.booked\n(delivery_mode=2, confirm)", ORANGE, False),
         ("bk", "bk", "outbox.published_at = maintenant", TEAL, False),
         ("x", "q", "binding appointment.*", ORANGE, False),
         ("q", "w", "livraison (prefetch_count=1)", ORANGE, False),
-        ("w", "db", "get_or_create(event_id, destinataire) x2", TEAL, False),
+        ("w", "db", "get_or_create(event_id,\ndestinataire) x2", TEAL, False),
         ("w", "q", "basic_ack (manuel)", ORANGE, True),
-        ("ui", "ui", "badge : GET /api/notifications/.../unread-count/", TEAL, False),
-    ])
+        ("ui", "ui", "badge : GET /api/notifications/\nunread-count/", TEAL, False),
+    ], col=3.3, box_h=0.85, last_label_left=True)
 
 
 if __name__ == "__main__":
