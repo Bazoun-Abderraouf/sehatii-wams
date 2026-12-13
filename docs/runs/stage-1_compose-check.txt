@@ -1,0 +1,30 @@
+# Stage 1, development container (compose service names instead of LAN IPs)
+Sehatii deployment check, 2026-12-12T17:41:49
+Consul: http://localhost:8500   Traefik: http://localhost:8080
+
+Consul leader: 172.18.0.2:8300
+Consul nodes: consul-server-1 (172.18.0.2)
+Consul members: consul-server-1 172.18.0.2 status=1
+Catalog services: auth, booking, consul, directory, notification, ui
+
+SERVICE       INSTANCE ID                     ADDRESS:PORT       HEALTH   TRAEFIK BACKEND              
+auth          auth-auth-8001                  auth:8001          passing  http://auth:8001 (UP)        
+directory     directory-directory-8002        directory:8002     passing  http://directory:8002 (UP)   
+directory     directory-directory2-8012       directory2:8012    passing  http://directory2:8012 (UP)  
+booking       booking-booking-8003            booking:8003       passing  http://booking:8003 (UP)     
+notification  notification-notification-8004  notification:8004  passing  http://notification:8004 (UP)
+ui            ui-ui-8000                      ui:8000            passing  http://ui:8000 (UP)          
+
+Traefik routers:
+  api@internal: PathPrefix(`/api`) -> api@internal [enabled]
+  auth@consulcatalog: PathPrefix(`/api/auth`) -> auth [enabled]
+  booking@consulcatalog: PathPrefix(`/api/booking`) -> booking [enabled]
+  dashboard@internal: PathPrefix(`/`) -> dashboard@internal [enabled]
+  directory@consulcatalog: PathPrefix(`/api/directory`) -> directory [enabled]
+  notification@consulcatalog: PathPrefix(`/api/notifications`) -> notification [enabled]
+  ui@consulcatalog: PathPrefix(`/`) -> ui [enabled]
+
+ALL PASSING: yes
+DISTINCT HOSTS: 6 (auth, booking, directory, directory2, notification, ui)
+
+written to /tmp/proof/check_deployment_20261212_174149.txt

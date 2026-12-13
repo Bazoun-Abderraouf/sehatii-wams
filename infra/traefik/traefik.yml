@@ -1,0 +1,17 @@
+# Traefik static configuration. The routes themselves are dynamic: they come
+# from the Consul tags each service registers (Consul Catalog provider).
+entryPoints:
+  web:
+    address: ":80"
+api:
+  dashboard: true
+  insecure: true          # dashboard on :8080, LAN demo only (said in the report)
+providers:
+  consulCatalog:
+    endpoint:
+      address: "consul:8500"
+    exposedByDefault: false
+    refreshInterval: "5s"
+log:
+  level: INFO
+accessLog: {}

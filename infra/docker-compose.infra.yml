@@ -1,0 +1,23 @@
+# Infra laptop (L1) in the multi-server deployment: registry, broker, proxy.
+# Start: docker compose -f docker-compose.infra.yml up -d
+services:
+  consul:
+    image: hashicorp/consul:1.20
+    command: agent -server -ui -node=consul-server-1 -bootstrap-expect=1 -client=0.0.0.0
+    ports: ["8500:8500", "8600:8600/udp"]
+    restart: unless-stopped
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      # The default "guest" user only works from localhost: the laptops use this one.
+      RABBITMQ_DEFAULT_USER: sehatii
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports: ["5672:5672", "15672:15672"]
+    restart: unless-stopped
+  traefik:
+    image: traefik:v3.3
+    volumes:
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro,Z    # ",Z" is required on Fedora (SELinux)
+    ports: ["80:80", "8080:8080"]
+    depends_on: [consul]
+    restart: unless-stopped

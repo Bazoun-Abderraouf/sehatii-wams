@@ -1,0 +1,19 @@
+{% extends "portal/base.html" %}
+{% block title %}Rendez-vous{% endblock %}
+{% block content %}
+<h1>Tous les rendez-vous</h1>
+<form method="get" class="inline-form">
+  <select name="status">
+    <option value="">Tous les statuts</option>
+    <option value="BOOKED" {% if status == "BOOKED" %}selected{% endif %}>Réservés</option>
+    <option value="CANCELLED_BY_PATIENT" {% if status == "CANCELLED_BY_PATIENT" %}selected{% endif %}>Annulés par le patient</option>
+    <option value="CANCELLED_BY_DOCTOR" {% if status == "CANCELLED_BY_DOCTOR" %}selected{% endif %}>Annulés par le médecin</option>
+    <option value="CANCELLED_BY_ADMIN" {% if status == "CANCELLED_BY_ADMIN" %}selected{% endif %}>Annulés par l'administration</option>
+  </select>
+  <button>Filtrer</button>
+</form>
+<table><thead><tr><th>Date</th><th>Patient</th><th>Médecin</th><th>Statut</th><th></th></tr></thead><tbody>
+{% for a in appointments %}{% include "portal/_appointment_row.html" with show_patient=True show_doctor=True can_cancel=True reason_required=True %}{% empty %}<tr><td colspan="5" class="muted">Aucun rendez-vous.</td></tr>{% endfor %}
+</tbody></table>
+{% with query="status="|add:status %}{% include "portal/_pagination.html" %}{% endwith %}
+{% endblock %}

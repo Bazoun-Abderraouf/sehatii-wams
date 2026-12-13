@@ -1,0 +1,17 @@
+# Stage 2, run 2, Raouf's Fedora laptop, 12 Dec 2026 21:22 (Africa/Algiers), after seed_demo.py (8 doctors, 3 patients)
+PASS S01 gateway reachable, UI page served (ui@ui:8000)
+PASS S02 reference data (specialties >= 10, 58 wilayas) (12 specialties, 58 wilayas)
+PASS S03 register a patient, login, /me role PATIENT (smoke.patient.34928384@sehatii.test)
+PASS S04 401 without token, 403 for the wrong role (401 without token, 403 for a patient)
+PASS S05 search finds a demo doctor (Dr Amine Benali)
+PASS S06 free slots on the next working day (12 slots on 2026-12-13)
+PASS S07 book a slot 201, same slot again 409 SLOT_TAKEN (appointment #1)
+PASS S08 10 parallel bookings of one slot: one 201, nine 409 (status codes {201: 1, 409: 9})
+PASS S09 booking notification via RabbitMQ within 15 s (Rendez-vous confirmé avec Dr Amine Benali le dimanche 13 décembre 2026 à 09:00.)
+PASS S10 the doctor sees the appointment (dr.amine.benali@sehatii.demo)
+PASS S11 another patient gets 404 on it
+PASS S12 patient cancels 200, again 409, cancel notification (Rendez-vous du dimanche 13 décembre 2026 à 09:00 annulé par le patient.)
+PASS S13 load balancing: >= 2 directory instances answer (directory@directory2:8012 x5, directory@directory:8002 x5)
+PASS S14 refresh token gives a new access token
+PASS S15 Consul lists every service, all passing (auth:1 directory:2 booking:1 notification:1 ui:1)
+SMOKE SUMMARY: 15 passed, 0 failed

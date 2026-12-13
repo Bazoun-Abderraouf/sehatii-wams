@@ -1,0 +1,16 @@
+# Stage 2, run 1, Raouf's Fedora laptop, 12 Dec 2026 21:13 (Africa/Algiers)
+Consul leader: 172.19.0.3:8300
+Consul nodes: consul-server-1 (172.19.0.3)
+Catalog services: auth, booking, consul, directory, notification, ui
+
+SERVICE       INSTANCE ID                     ADDRESS:PORT       HEALTH   TRAEFIK BACKEND
+auth          auth-auth-8001                  auth:8001          passing  http://auth:8001 (UP)
+directory     directory-directory-8002        directory:8002     passing  http://directory:8002 (UP)
+directory     directory-directory2-8012       directory2:8012    passing  http://directory2:8012 (UP)
+booking       booking-booking-8003            booking:8003       passing  http://booking:8003 (UP)
+notification  notification-notification-8004  notification:8004  passing  http://notification:8004 (UP)
+ui            ui-ui-8000                      ui:8000            passing  http://ui:8000 (UP)
+
+Traefik routers: auth, booking, directory, notification, ui (@consulcatalog), all enabled
+ALL PASSING: yes
+DISTINCT HOSTS: 6 (compose service names on one machine)

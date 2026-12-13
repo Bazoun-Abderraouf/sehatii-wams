@@ -1,0 +1,9 @@
+{% extends "portal/base.html" %}
+{% block title %}Créer le profil{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Créer le profil</h1>
+  <p>Compte existant : <strong>{{ account.full_name }}</strong> ({{ account.email }}, rôle {{ account.role }})</p>
+  <form method="post">{% csrf_token %}{% include "portal/_form.html" %}<button>Créer le profil</button></form>
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sehatii{% endblock %} · Sehatii</title>
+  <link rel="stylesheet" href="{% static 'portal/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{% url 'home' %}">Sehatii</a>
+  <nav>
+    <a href="{% url 'home' %}">Trouver un médecin</a>
+    {% if nav_role == "PATIENT" %}
+      <a href="{% url 'my_appointments' %}">Mes rendez-vous</a>
+    {% elif nav_role == "DOCTOR" %}
+      <a href="{% url 'agenda' %}">Agenda</a>
+      <a href="{% url 'availability' %}">Disponibilités</a>
+      <a href="{% url 'doctor_profile' %}">Profil</a>
+    {% elif nav_role == "ADMIN" %}
+      <a href="{% url 'admin_doctors' %}">Médecins</a>
+      <a href="{% url 'admin_appointments' %}">Rendez-vous</a>
+      <a href="{% url 'system' %}">Système</a>
+    {% endif %}
+    {% if nav_role %}
+      <a href="{% url 'notifications' %}">Notifications{% if nav_unread %} <span class="badge">{{ nav_unread }}</span>{% endif %}</a>
+      <span class="who">{{ nav_name }}</span>
+      <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="link">Déconnexion</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Connexion</a>
+      <a class="button small" href="{% url 'register' %}">Inscription</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% if messages %}
+    <ul class="messages">{% for message in messages %}<li class="msg {{ message.tags }}">{{ message }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Sehatii · prise de rendez-vous médicaux en Algérie · projet WAMS</footer>
+</body>
+</html>

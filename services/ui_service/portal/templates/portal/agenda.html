@@ -1,0 +1,15 @@
+{% extends "portal/base.html" %}
+{% block title %}Agenda{% endblock %}
+{% block content %}
+<h1>Agenda</h1>
+<p class="daynav">
+  <a href="?date={{ previous_day|date:'Y-m-d' }}">&larr; Veille</a>
+  <strong>{{ day|date:"l j F Y" }}</strong>
+  <a href="?date={{ next_day|date:'Y-m-d' }}">Lendemain &rarr;</a>
+  {% if day != today %}· <a href="?date={{ today|date:'Y-m-d' }}">Aujourd'hui</a>{% endif %}
+</p>
+<form method="get" class="inline-form"><input type="date" name="date" value="{{ day|date:'Y-m-d' }}"><button>Aller</button></form>
+<table><thead><tr><th>Heure</th><th>Patient</th><th>Statut</th><th></th></tr></thead><tbody>
+{% for a in appointments %}{% include "portal/_appointment_row.html" with show_patient=True can_cancel=True reason_required=True %}{% empty %}<tr><td colspan="4" class="muted">Aucun rendez-vous ce jour-là.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "portal/base.html" %}
+{% block title %}Médecins{% endblock %}
+{% block content %}
+<h1>Médecins</h1>
+<div class="grid2">
+<section class="panel">
+  <table><thead><tr><th>Nom</th><th>Spécialité</th><th>Wilaya</th><th>Statut</th><th></th></tr></thead><tbody>
+  {% for d in doctors %}
+    <tr><td><a href="{% url 'doctor_detail' d.id %}">Dr {{ d.full_name }}</a></td><td>{{ d.specialty_name }}</td><td>{{ d.wilaya_name }}</td>
+      <td>{% if d.is_active %}<span class="status BOOKED">Actif</span>{% else %}<span class="status CANCELLED_BY_ADMIN">Inactif</span>{% endif %}</td>
+      <td><form method="post" action="{% url 'admin_doctor_status' d.id %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% if d.is_active %}<input type="hidden" name="is_active" value="0"><button class="danger small">Désactiver</button>
+        {% else %}<input type="hidden" name="is_active" value="1"><button class="small">Réactiver</button>{% endif %}
+      </form></td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">Aucun médecin.</td></tr>{% endfor %}
+  </tbody></table>
+  {% include "portal/_pagination.html" %}
+</section>
+<section class="panel">
+  <h2>Créer un médecin</h2>
+  <p class="muted">Crée le compte (service d'authentification), puis le profil (annuaire).</p>
+  <form method="post">{% csrf_token %}{% include "portal/_form.html" %}<button>Créer</button></form>
+</section>
+</div>
+{% endblock %}

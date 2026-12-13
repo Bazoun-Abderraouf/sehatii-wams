@@ -1,0 +1,17 @@
+{% extends "portal/base.html" %}
+{% block title %}État du système{% endblock %}
+{% block content %}
+<h1>État du système</h1>
+<p class="muted">Lu en direct depuis le registre Consul ({{ consul_url }}). Passerelle : {{ gateway }}.</p>
+<div class="cards">
+  <div class="card"><strong>Consul</strong>{% if consul_ok %}<span class="status BOOKED">répond</span><span class="muted">leader {{ leader }}</span>{% else %}<span class="status CANCELLED_BY_ADMIN">ne répond pas</span>{% endif %}</div>
+  <div class="card"><strong>RabbitMQ</strong>{% if rabbitmq_ok %}<span class="status BOOKED">répond</span>{% else %}<span class="status CANCELLED_BY_ADMIN">ne répond pas</span>{% endif %}<span class="muted">{{ rabbitmq_addr }}</span></div>
+</div>
+<table><thead><tr><th>Service</th><th>Instance</th><th>Adresse</th><th>Nœud Consul</th><th>Santé</th></tr></thead><tbody>
+{% for s in services %}{% for i in s.instances %}
+  <tr><td><strong>{{ s.name }}</strong></td><td>{{ i.id }}</td><td>{{ i.address }}:{{ i.port }}</td><td>{{ i.node }}</td>
+    <td><span class="status {% if i.status == 'passing' %}BOOKED{% else %}CANCELLED_BY_ADMIN{% endif %}">{{ i.status }}</span></td></tr>
+{% empty %}<tr><td><strong>{{ s.name }}</strong></td><td colspan="4" class="muted">aucune instance</td></tr>{% endfor %}
+{% empty %}<tr><td colspan="5" class="muted">Aucun service enregistré.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

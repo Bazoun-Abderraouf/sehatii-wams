@@ -1,0 +1,16 @@
+{% extends "portal/base.html" %}
+{% block title %}Confirmer le rendez-vous{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Confirmer le rendez-vous</h1>
+  <p>Dr <strong>{{ doctor.full_name }}</strong> · {{ doctor.specialty_name }} · {{ doctor.wilaya_name }}</p>
+  <p>Le <strong>{{ start_dt|date:"l j F Y" }}</strong> à <strong>{{ start_dt|date:"H:i" }}</strong> ({{ doctor.slot_minutes }} min)</p>
+  {% if doctor.address %}<p>{{ doctor.address }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="start_at" value="{{ start }}">
+    <button>Confirmer</button>
+    <a href="{{ back }}" class="button secondary">Retour</a>
+  </form>
+</section>
+{% endblock %}

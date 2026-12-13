@@ -1,0 +1,17 @@
+{% extends "portal/base.html" %}
+{% load portal_tags %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="read-all"><button class="secondary small">Tout marquer comme lu</button></form>
+<ul class="notifications">
+{% for n in items %}
+  <li class="{% if not n.is_read %}unread{% endif %}">
+    <strong>{{ n.title }}</strong> <span class="muted">{{ n.created_at|isodate|date:"j M Y H:i" }}</span>
+    <p>{{ n.body }}</p>
+    {% if not n.is_read %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ n.id }}"><input type="hidden" name="page" value="{{ pagination.page }}"><button class="link">Marquer comme lu</button></form>{% endif %}
+  </li>
+{% empty %}<li class="muted">Aucune notification.</li>{% endfor %}
+</ul>
+{% include "portal/_pagination.html" %}
+{% endblock %}

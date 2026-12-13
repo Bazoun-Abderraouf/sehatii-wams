@@ -1,0 +1,37 @@
+{% extends "portal/base.html" %}
+{% load portal_tags %}
+{% block title %}Dr {{ doctor.full_name }}{% endblock %}
+{% block content %}
+<div class="grid2">
+  <section class="panel">
+    <h1>Dr {{ doctor.full_name }}</h1>
+    <p><strong>{{ doctor.specialty_name }}</strong> · {{ doctor.wilaya_name }}</p>
+    {% if doctor.address %}<p>{{ doctor.address }}</p>{% endif %}
+    {% if doctor.phone %}<p>Tél. {{ doctor.phone }}</p>{% endif %}
+    <p>Consultation : {{ doctor.consultation_fee_dzd|floatformat:0 }} DZD · créneaux de {{ doctor.slot_minutes }} min</p>
+    {% if doctor.bio %}<p class="bio">{{ doctor.bio|linebreaksbr }}</p>{% endif %}
+    <h3>Horaires de la semaine</h3>
+    <ul class="plain">{% for a in doctor.availabilities %}<li>{{ a.weekday_name }} : {{ a.start_time|slice:":5" }} – {{ a.end_time|slice:":5" }}</li>{% empty %}<li class="muted">Aucun horaire publié.</li>{% endfor %}</ul>
+  </section>
+  <section class="panel">
+    <h2>Choisir un créneau</h2>
+    <form method="get" class="inline-form">
+      <input type="date" name="date" value="{{ day|date:'Y-m-d' }}" min="{{ today|date:'Y-m-d' }}" max="{{ max_day|date:'Y-m-d' }}">
+      <button>Voir</button>
+    </form>
+    <p class="daynav">
+      {% if previous_day %}<a href="?date={{ previous_day|date:'Y-m-d' }}">&larr; Veille</a>{% endif %}
+      <strong>{{ day|date:"l j F Y" }}</strong>
+      <a href="?date={{ next_day|date:'Y-m-d' }}">Lendemain &rarr;</a>
+    </p>
+    {% if slot_error %}<p class="msg error">{{ slot_error }}</p>{% endif %}
+    <div class="slots">
+      {% for s in slots %}
+        <a class="slot" href="{% url 'book' doctor.id %}?start={{ s|urlencode }}">{{ s|isodate|date:"H:i" }}</a>
+      {% empty %}
+        {% if not slot_error %}<p class="muted">Aucun créneau libre ce jour-là.</p>{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

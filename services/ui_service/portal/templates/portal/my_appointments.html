@@ -1,0 +1,13 @@
+{% extends "portal/base.html" %}
+{% block title %}Mes rendez-vous{% endblock %}
+{% block content %}
+<h1>Mes rendez-vous</h1>
+<h2>À venir</h2>
+<table><thead><tr><th>Date</th><th>Médecin</th><th>Statut</th><th></th></tr></thead><tbody>
+{% for a in upcoming %}{% include "portal/_appointment_row.html" with show_doctor=True can_cancel=True %}{% empty %}<tr><td colspan="4" class="muted">Aucun rendez-vous à venir. <a href="{% url 'home' %}">Trouver un médecin</a></td></tr>{% endfor %}
+</tbody></table>
+<h2>Passés</h2>
+<table><thead><tr><th>Date</th><th>Médecin</th><th>Statut</th><th></th></tr></thead><tbody>
+{% for a in past %}{% include "portal/_appointment_row.html" with show_doctor=True can_cancel=False %}{% empty %}<tr><td colspan="4" class="muted">Aucun.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

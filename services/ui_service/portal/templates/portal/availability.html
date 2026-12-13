@@ -1,0 +1,24 @@
+{% extends "portal/base.html" %}
+{% block title %}Disponibilités{% endblock %}
+{% block content %}
+<h1>Mes disponibilités hebdomadaires</h1>
+{% if profile %}
+<div class="grid2">
+<section class="panel">
+  <table><thead><tr><th>Jour</th><th>Début</th><th>Fin</th><th></th></tr></thead><tbody>
+  {% for a in profile.availabilities %}
+    <tr><td>{{ a.weekday_name }}</td><td>{{ a.start_time|slice:":5" }}</td><td>{{ a.end_time|slice:":5" }}</td>
+      <td><form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ a.id }}"><button class="danger small">Supprimer</button></form></td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">Aucune disponibilité.</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+<section class="panel">
+  <h2>Ajouter une plage</h2>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="add">{% include "portal/_form.html" %}<button>Ajouter</button></form>
+  <h2>Durée des créneaux</h2>
+  <form method="post">{% csrf_token %}<input type="hidden" name="action" value="slot">{% include "portal/_form.html" with form=slot_form %}<button>Enregistrer</button></form>
+  <p class="muted">Chaque plage doit être un multiple de la durée d'un créneau ({{ profile.slot_minutes }} min).</p>
+</section>
+</div>
+{% endif %}
+{% endblock %}

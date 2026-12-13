@@ -1,0 +1,11 @@
+SERVICE               STATUS
+auth                  Up About a minute
+booking               Up About a minute
+consul                Up 5 minutes
+directory             Up About a minute
+directory2            Up About a minute
+notification          Up About a minute
+notification-worker   Up 24 seconds
+rabbitmq              Up 3 minutes
+traefik               Up 5 minutes
+ui                    Up About a minute

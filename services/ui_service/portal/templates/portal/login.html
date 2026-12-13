@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Connexion</h1>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "portal/_form.html" %}
+    <button>Se connecter</button>
+  </form>
+  <p>Pas encore de compte ? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Inscrivez-vous</a></p>
+</section>
+{% endblock %}

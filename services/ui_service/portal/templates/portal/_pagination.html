@@ -1,0 +1,7 @@
+{% if pagination.pages > 1 %}
+<div class="pagination">
+  {% if pagination.has_previous %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ pagination.page|add:'-1' }}">&larr; Précédent</a>{% endif %}
+  <span>Page {{ pagination.page }} / {{ pagination.pages }} ({{ pagination.count }})</span>
+  {% if pagination.has_next %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ pagination.page|add:'1' }}">Suivant &rarr;</a>{% endif %}
+</div>
+{% endif %}

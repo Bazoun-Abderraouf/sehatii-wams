@@ -1,0 +1,9 @@
+{% extends "portal/base.html" %}
+{% block title %}Service indisponible{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Service momentanément indisponible</h1>
+  <p>Un des services de Sehatii ne répond pas pour le moment. Réessayez dans quelques instants.</p>
+  <p><a class="button" href="{% url 'home' %}">Retour à l'accueil</a></p>
+</section>
+{% endblock %}

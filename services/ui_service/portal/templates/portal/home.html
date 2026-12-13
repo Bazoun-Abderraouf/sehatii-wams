@@ -1,0 +1,33 @@
+{% extends "portal/base.html" %}
+{% block title %}Trouver un médecin{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Prenez rendez-vous avec un médecin près de chez vous</h1>
+  <form method="get" class="search">
+    <select name="specialty">
+      <option value="">Toutes les spécialités</option>
+      {% for s in specialties %}<option value="{{ s.code }}" {% if filters.specialty == s.code %}selected{% endif %}>{{ s.name_fr }}</option>{% endfor %}
+    </select>
+    <select name="wilaya">
+      <option value="">Toutes les wilayas</option>
+      {% for w in wilayas %}<option value="{{ w.code }}" {% if filters.wilaya == w.code|stringformat:"s" %}selected{% endif %}>{{ w.code|stringformat:"02d" }} - {{ w.name }}</option>{% endfor %}
+    </select>
+    <input type="text" name="q" placeholder="Nom du médecin" value="{{ filters.q|default:'' }}">
+    <button>Rechercher</button>
+  </form>
+</section>
+<h2>{% if searched %}Résultats{% else %}Nos médecins{% endif %} <small>({{ pagination.count }})</small></h2>
+<div class="cards">
+{% for d in doctors %}
+  <a class="card" href="{% url 'doctor_detail' d.id %}">
+    <strong>Dr {{ d.full_name }}</strong>
+    <span>{{ d.specialty_name }}</span>
+    <span class="muted">{{ d.wilaya_name }}{% if d.address %} · {{ d.address }}{% endif %}</span>
+    <span class="muted">{{ d.consultation_fee_dzd|floatformat:0 }} DZD</span>
+  </a>
+{% empty %}
+  <p class="muted">Aucun médecin ne correspond à cette recherche.</p>
+{% endfor %}
+</div>
+{% include "portal/_pagination.html" %}
+{% endblock %}

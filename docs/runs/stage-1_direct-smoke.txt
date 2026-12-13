@@ -1,0 +1,19 @@
+# Stage 1, development container: services started with run.sh (venv, waitress) on 127.0.0.1,
+# stub Consul (scripts/dev/stub_consul.py), RabbitMQ in Docker, no Traefik: smoke_test.py --direct
+FAIL S01 gateway reachable, UI page served: status 503
+PASS S02 reference data (specialties >= 10, 58 wilayas) (12 specialties, 58 wilayas)
+PASS S03 register a patient, login, /me role PATIENT (smoke.patient.5cefe575@sehatii.test)
+PASS S04 401 without token, 403 for the wrong role (401 without token, 403 for a patient)
+PASS S05 search finds a demo doctor (Dr Amine Benali)
+PASS S06 free slots on the next working day (12 slots on 2026-12-13)
+PASS S07 book a slot 201, same slot again 409 SLOT_TAKEN (appointment #1)
+PASS S08 10 parallel bookings of one slot: one 201, nine 409 (status codes {201: 1, 409: 9})
+PASS S09 booking notification via RabbitMQ within 15 s (Rendez-vous confirmé avec Dr Amine Benali le dimanche 13 décembre 2026 à 09:00.)
+PASS S10 the doctor sees the appointment (dr.amine.benali@sehatii.demo)
+PASS S11 another patient gets 404 on it
+PASS S12 patient cancels 200, again 409, cancel notification (Rendez-vous du dimanche 13 décembre 2026 à 09:00 annulé par le patient.)
+WARN S13 load balancing: >= 2 directory instances answer: only one instance answered: ['directory@127.0.0.1:8002']
+PASS S14 refresh token gives a new access token
+PASS S15 Consul lists every service, all passing (auth:1 directory:2 booking:1 notification:1 ui:1)
+SMOKE SUMMARY: 13 passed, 1 failed (1 warning)
+# S01 is expected to fail in --direct mode: the UI renders its pages through GATEWAY_URL (Traefik), which is not running here, so it answers its friendly 503 page. S13 WARN: no load balancer in direct mode.

@@ -1,0 +1,17 @@
+{% load portal_tags %}
+<tr>
+  <td>{{ a.start_at|isodate|date:"D j M Y H:i" }}</td>
+  {% if show_patient %}<td>{{ a.patient_name }}</td>{% endif %}
+  {% if show_doctor %}<td>Dr {{ a.doctor_name }}<br><span class="muted">{{ a.specialty_name }} · {{ a.wilaya_name }}</span></td>{% endif %}
+  <td><span class="status {{ a.status }}">{{ a.status|status_fr }}</span>{% if a.cancel_reason %}<br><span class="muted">{{ a.cancel_reason }}</span>{% endif %}</td>
+  <td>
+    {% if a.status == "BOOKED" and can_cancel %}
+      <form method="post" action="{% url 'cancel_appointment' a.id %}" class="cancel-form"{% if not reason_required %} onsubmit="return confirm('Annuler ce rendez-vous ?');"{% endif %}>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% if reason_required %}<input type="text" name="reason" placeholder="Motif (obligatoire)" required>{% endif %}
+        <button class="danger small">Annuler</button>
+      </form>
+    {% endif %}
+  </td>
+</tr>

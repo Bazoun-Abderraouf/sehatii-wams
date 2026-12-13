@@ -1,0 +1,133 @@
+# Stage 2: EVERYTHING on one machine (infrastructure + the five services +
+# a second directory instance). Start: docker compose up -d --build
+# Start order is handled by the services' retry loops; depends_on only orders.
+x-service-env: &service-env
+  CONSUL_URL: http://consul:8500
+  GATEWAY_URL: http://traefik
+  DJANGO_DEBUG: "0"
+  TZ_NAME: Africa/Algiers
+  DB_DIR: /data
+
+x-rabbit-url: &rabbit-url amqp://sehatii:${RABBITMQ_PASSWORD}@rabbitmq:5672/%2F
+
+services:
+  consul:
+    image: hashicorp/consul:1.20
+    command: agent -server -ui -node=consul-server-1 -bootstrap-expect=1 -client=0.0.0.0
+    ports: ["8500:8500", "8600:8600/udp"]
+    restart: unless-stopped
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: sehatii
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports: ["5672:5672", "15672:15672"]
+    restart: unless-stopped
+  traefik:
+    image: traefik:v3.3
+    volumes:
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro,Z    # ",Z" is required on Fedora (SELinux)
+    ports: ["80:80", "8080:8080"]
+    depends_on: [consul]
+    restart: unless-stopped
+
+  auth:
+    build: {context: .., dockerfile: services/auth_service/Dockerfile}
+    environment:
+      <<: *service-env
+      SERVICE_NAME: auth
+      SERVICE_PORT: "8001"
+      ADVERTISE_HOST: auth
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}-auth
+      FIRST_ADMIN_EMAIL: ${FIRST_ADMIN_EMAIL}
+      FIRST_ADMIN_PASSWORD: ${FIRST_ADMIN_PASSWORD}
+    volumes: [auth_data:/data, auth_keys:/app/services/auth_service/keys]
+    depends_on: [consul]
+    restart: unless-stopped
+
+  directory:
+    build: {context: .., dockerfile: services/directory_service/Dockerfile}
+    environment:
+      <<: *service-env
+      SERVICE_NAME: directory
+      SERVICE_PORT: "8002"
+      ADVERTISE_HOST: directory
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}-directory
+    volumes: [directory_data:/data]
+    depends_on: [consul, auth]
+    restart: unless-stopped
+
+  directory2:
+    # A second instance of the same service (same name, same Consul tags):
+    # Traefik balances the two. It shares the first instance's database.
+    build: {context: .., dockerfile: services/directory_service/Dockerfile}
+    environment:
+      <<: *service-env
+      SERVICE_NAME: directory
+      SERVICE_PORT: "8012"
+      ADVERTISE_HOST: directory2
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}-directory
+    volumes: [directory_data:/data]
+    depends_on: [directory]
+    restart: unless-stopped
+
+  booking:
+    build: {context: .., dockerfile: services/booking_service/Dockerfile}
+    environment:
+      <<: *service-env
+      SERVICE_NAME: booking
+      SERVICE_PORT: "8003"
+      ADVERTISE_HOST: booking
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}-booking
+      RABBITMQ_URL: *rabbit-url
+    volumes: [booking_data:/data]
+    depends_on: [consul, rabbitmq, auth, directory]
+    restart: unless-stopped
+
+  notification:
+    build: {context: .., dockerfile: services/notification_service/Dockerfile}
+    environment:
+      <<: *service-env
+      SERVICE_NAME: notification
+      SERVICE_PORT: "8004"
+      ADVERTISE_HOST: notification
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}-notification
+      RABBITMQ_URL: *rabbit-url
+    volumes: [notification_data:/data]
+    depends_on: [consul, rabbitmq, auth]
+    restart: unless-stopped
+
+  notification-worker:
+    # Same image, other command: the RabbitMQ consumer. Shares the API's database.
+    build: {context: .., dockerfile: services/notification_service/Dockerfile}
+    command: ["python", "manage.py", "consume_events"]
+    environment:
+      <<: *service-env
+      SERVICE_NAME: notification-worker
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}-notification
+      RABBITMQ_URL: *rabbit-url
+    volumes: [notification_data:/data]
+    depends_on: [rabbitmq, notification]
+    restart: unless-stopped
+
+  ui:
+    build: {context: .., dockerfile: services/ui_service/Dockerfile}
+    environment:
+      <<: *service-env
+      SERVICE_NAME: ui
+      SERVICE_PORT: "8000"
+      ADVERTISE_HOST: ui
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}-ui
+      PUBLIC_ORIGINS: http://localhost,http://127.0.0.1
+      RABBITMQ_ADDR: rabbitmq:5672
+    volumes: [ui_data:/data]
+    depends_on: [consul, traefik, auth]
+    restart: unless-stopped
+
+volumes:
+  auth_data:
+  auth_keys:
+  directory_data:
+  booking_data:
+  notification_data:
+  ui_data:
