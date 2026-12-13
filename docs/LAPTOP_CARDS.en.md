@@ -15,7 +15,7 @@ Every laptop downloads what it needs **the day before**: the Python packages (`s
 | L3 | Windows | directory-service + its replica | 8002, 8012 | |
 | L4 | Windows | booking-service | 8003 | |
 | L5 | Windows | notification-service (API + worker) | 8004 | |
-| L6 | Arch Linux | ui-service | 8000 | |
+| L6 | Windows | ui-service | 8000 | |
 
 **Two secrets, written on one sheet of paper and shared by the group:**
 - the **RabbitMQ password**: L1 sets it, and L4 and L5 type it;
@@ -133,21 +133,11 @@ New-NetFirewallRule -DisplayName "Sehatii directory" -Direction Inbound -Protoco
 
 ---
 
-## L6: ui-service (Arch Linux)
+## L6: ui-service (Windows)
 
-**The day before**
+**The day before:** the same as L2, in `services\ui_service`. The firewall rule: port **8000** (`-DisplayName "Sehatii ui"`).
 
-```bash
-sudo pacman -S --needed python git
-git clone https://github.com/Bazoun-Abderraouf/sehatii-wams.git ~/sehatii-wams
-cd ~/sehatii-wams/services/ui_service && ./setup.sh
-```
-
-**On the day**
-
-1. `hostname -I` → **my-ip**.
-2. `~/sehatii-wams/scripts/netcheck.sh <L1-ip>`. Every line must say `OK`.
-3. `./run.sh <L1-ip> <my-ip>`. Wait for `listening on 0.0.0.0:8000`.
+**On the day:** `ipconfig` → **my-ip**; netcheck; then `powershell -ExecutionPolicy Bypass -File .\run.ps1 -InfraIp <L1-ip> -MyIp <my-ip>`. It asks nothing. Wait for `listening on 0.0.0.0:8000`.
 
 The site is `http://<L1-ip>/`, opened from any laptop or phone on the hotspot (it goes through Traefik on L1). Always use exactly that address, not another name: the CSRF protection checks it.
 

@@ -136,9 +136,9 @@ def content(lang):
         {"title": "Déploiement multi-serveurs" if fr else "Multi-server deployment",
          "image": diagram("deployment.png", lang),
          "note": ("Six portables sur le même réseau : L1 pour Consul, RabbitMQ et Traefik (Docker), "
-                  "puis un service par portable (Windows et Arch Linux)." if fr else
+                  "puis un service par portable, tous sous Windows." if fr else
                   "Six laptops on one network: L1 for Consul, RabbitMQ and Traefik (Docker), "
-                  "then one service per laptop (Windows and Arch Linux).")},
+                  "then one service per laptop, all on Windows.")},
         {"title": "Tests et résultats" if fr else "Tests and results",
          "bullets": ([
              "96 tests Django (auth 21, directory 21, booking 18, notification 12, ui 24).",

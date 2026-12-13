@@ -15,7 +15,7 @@ Chaque portable télécharge ce dont il a besoin **la veille** : les paquets Pyt
 | L3 | Windows | directory-service + sa réplique | 8002, 8012 | |
 | L4 | Windows | booking-service | 8003 | |
 | L5 | Windows | notification-service (API + worker) | 8004 | |
-| L6 | Arch Linux | ui-service | 8000 | |
+| L6 | Windows | ui-service | 8000 | |
 
 **Deux secrets, écrits sur une seule feuille et partagés par le groupe :**
 - le **mot de passe RabbitMQ** : L1 le choisit, L4 et L5 le saisissent ;
@@ -133,21 +133,11 @@ New-NetFirewallRule -DisplayName "Sehatii directory" -Direction Inbound -Protoco
 
 ---
 
-## L6 : ui-service (Arch Linux)
+## L6 : ui-service (Windows)
 
-**La veille**
+**La veille :** comme L2, dans `services\ui_service`. La règle de pare-feu : port **8000** (`-DisplayName "Sehatii ui"`).
 
-```bash
-sudo pacman -S --needed python git
-git clone https://github.com/Bazoun-Abderraouf/sehatii-wams.git ~/sehatii-wams
-cd ~/sehatii-wams/services/ui_service && ./setup.sh
-```
-
-**Le jour J**
-
-1. `hostname -I` → **mon-ip**.
-2. `~/sehatii-wams/scripts/netcheck.sh <IP-L1>`. Toutes les lignes doivent afficher `OK`.
-3. `./run.sh <IP-L1> <mon-ip>`. Attendre `listening on 0.0.0.0:8000`.
+**Le jour J :** `ipconfig` → **mon-ip** ; netcheck ; puis `powershell -ExecutionPolicy Bypass -File .\run.ps1 -InfraIp <IP-L1> -MyIp <mon-ip>`. Il ne demande rien. Attendre `listening on 0.0.0.0:8000`.
 
 Le site est `http://<IP-L1>/`, ouvert depuis n'importe quel portable ou téléphone du point d'accès (il passe par Traefik sur L1). Toujours utiliser exactement cette adresse, pas un autre nom : la protection CSRF la vérifie.
 

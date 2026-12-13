@@ -173,7 +173,7 @@ def deployment():
         (3.3, 1.3, "L3 : directory-service", "Windows · :8002 + réplique :8012", TEAL),
         (6.3, 1.3, "L4 : booking-service", "Windows · venv · :8003", TEAL),
         (9.3, 1.3, "L5 : notification", "Windows · API :8004 + worker", TEAL),
-        (12.3, 1.3, "L6 : ui-service", "Arch Linux · venv · :8000", TEAL),
+        (12.3, 1.3, "L6 : ui-service", "Windows · venv · :8000", TEAL),
     ]
     for x, y, title, s, c in laptops:
         box(ax, x, y, 2.6, 1.3, title, s, c, fs=9)

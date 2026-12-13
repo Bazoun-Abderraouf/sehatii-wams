@@ -76,7 +76,7 @@ Useful commands: `docker compose logs --tail=80 <service>`, `docker compose rest
 | L3 | Windows | directory-service, instance 1 (8002) and its replica (8012) | 8002, 8012 |
 | L4 | Windows | booking-service | 8003 |
 | L5 | Windows | notification-service API and worker | 8004 |
-| L6 | Arch Linux | ui-service | 8000 |
+| L6 | Windows | ui-service | 8000 |
 
 Why the directory replica sits on L3: the two instances must share one database, otherwise a doctor created through one instance would be unknown to the other (decision WD-21). Every microservice still runs on its own machine.
 
@@ -112,11 +112,11 @@ winget install -e --id Git.Git
 
 Close and reopen PowerShell after installing, so `py` and `git` are on the PATH.
 
-**Arch laptop (L6):**
+**A Linux laptop** (optional: any service can also run on Linux, with `setup.sh` and `run.sh`; Arch shown):
 
 ```bash
 sudo pacman -S --needed python git
-# if a firewall is active (ufw or firewalld), open 8000; Arch has none by default
+# if a firewall is active (ufw or firewalld), open the service's port; Arch has none by default
 ```
 
 **Windows infra laptop (L1):** Docker Desktop running, Python 3.13 and Git; firewall rule in an administrator PowerShell:
@@ -205,14 +205,20 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1 -InfraIp <L1-ip> -MyIp <my-ip
 ```
 It asks for the RabbitMQ password. The worker starts with the API ("worker ready: queue notifications.appointments ...") and stops with it.
 
-**L6, ui (Arch):**
-```bash
-cd sehatii-wams/services/ui_service
-./setup.sh
-./run.sh <L1-ip> <my-ip>
+**L6, ui (Windows):**
+```powershell
+cd sehatii-wams\services\ui_service
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -InfraIp <L1-ip> -MyIp <my-ip>
 ```
+It asks nothing: the ui has no secret to share with the other laptops.
 
-The same commands work on any Linux laptop for any service (`./setup.sh`, then `./run.sh <L1-ip> <my-ip> [port]`).
+**Any service on a Linux laptop** (optional):
+```bash
+cd sehatii-wams/services/<name>_service
+./setup.sh
+./run.sh <L1-ip> <my-ip> [port]
+```
 
 ### B4. Configure the reverse proxy
 
