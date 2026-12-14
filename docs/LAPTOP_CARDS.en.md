@@ -4,6 +4,8 @@
 
 These cards are the short version of [DEPLOYMENT.md](DEPLOYMENT.md), part B. Each operator reads only their own card. When something goes wrong, use DEPLOYMENT.md's troubleshooting table (part C).
 
+With only two PCs, follow [TWO_PC_SETUP.en.md](TWO_PC_SETUP.en.md) instead.
+
 ## Before the day (at home, with a good internet connection)
 
 Every laptop downloads what it needs **the day before**: the Python packages (`setup`) and, on L1, Docker Desktop and the Docker images. On the day, the hotspot may be slow or have little data.

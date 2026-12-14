@@ -11,6 +11,8 @@ Date: <to fill> · Network: <hotspot / router name> · Infra laptop (L1) IP: <to
 | L5 | | Windows | notification-service (API + worker) | | 8004 | |
 | L6 | | Windows | ui-service | | 8000 | |
 
+Two-PC run ([TWO_PC_SETUP.en.md](../TWO_PC_SETUP.en.md)): PC1 holds the infrastructure, auth-service (8001) and ui-service (8000); PC2 holds directory-service (8002, 8012), booking-service (8003) and notification-service (8004). The check then prints `DISTINCT HOSTS: 2`.
+
 ## Files
 
 - `check_deployment_<timestamp>.txt`: Consul and Traefik's view; must end with `ALL PASSING: yes` and `DISTINCT HOSTS: 5`.

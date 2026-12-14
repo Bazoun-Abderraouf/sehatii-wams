@@ -121,3 +121,9 @@ Note on the compose build there: the development container reaches PyPI only thr
 - Added `docs/TEAM_GUIDE.en.md` / `.fr.md`: the project explained from scratch, the flows with file references, the course concepts mapped to the code, the limits, and 40 likely questions with short answers.
 - The asynchronous sequence diagram (`seq_async.png`, `seq_async_en.png`) was laid out again: its actor names and two labels overlapped on slide 8. Slides rebuilt.
 - L6 (ui-service) moved from Arch Linux to Windows: all six laptops now run Windows. Laptop cards, DEPLOYMENT.md, the proof README, the deployment diagram and slide 10 updated; the Linux scripts stay documented as an option.
+
+## 14 December 2026: demo script rewritten
+
+- `docs/DEMO_SCRIPT.fr.md` / `.en.md` rewritten as one complete run: preparation, what to say on slides 1 to 5, each demo step with where to click, what to show and what to say (RabbitMQ pages included), the conclusion, and the troubleshooting table. It covers both modes: six laptops, and one laptop with Docker Compose (fallback or rehearsal).
+- The single-machine fallback was rehearsed on the presenter's laptop: 15 passed, 0 failed, all passing.
+- A two-PC deployment was added for a day with only two machines: PC1 runs the infrastructure, auth-service and ui-service; PC2 runs directory-service and its replica, booking-service and notification-service. New `scripts/start-services.ps1` opens one titled window per service, in order, and waits until each one answers on `/health/`; it checks that the infrastructure is reachable and asks the RabbitMQ password once. Guide: `docs/TWO_PC_SETUP.fr.md` / `.en.md`; the demo script gains a mode C; a two-PC deployment diagram and a two-PC version of the slides (`presentation_2pc_*`).

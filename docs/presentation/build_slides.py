@@ -4,7 +4,9 @@
   pip install python-pptx pillow
   python docs/presentation/build_slides.py
 
-Writes docs/presentation/presentation_fr.pptx and presentation_en.pptx.
+Writes docs/presentation/presentation_fr.pptx and presentation_en.pptx (six laptops),
+and presentation_2pc_fr.pptx and presentation_2pc_en.pptx (the same deck for the two-PC setup:
+only the deployment slide and two lines of the live-demo slide differ).
 Export to PDF with PowerPoint (File, Export) or LibreOffice:
   soffice --headless --convert-to pdf --outdir docs/presentation docs/presentation/presentation_fr.pptx
 """
@@ -230,11 +232,35 @@ def header(slide, title, number):
     text_box(slide, Inches(0.6), Inches(7.0), Inches(6), Inches(0.4), "Sehatii · WAMS", 12, GREY)
 
 
-def build(lang):
+def two_pc(slides, lang):
+    """The two-PC version of the deck: PC1 runs the infrastructure, auth and the interface; PC2 the rest."""
+    fr = lang == "fr"
+    for s in slides:
+        if s.get("image") == diagram("deployment.png", lang):
+            s["title"] = "Déploiement sur deux machines" if fr else "Deployment on two machines"
+            s["image"] = diagram("deployment_2pc.png", lang)
+            s["note"] = ("PC1 : Consul, RabbitMQ et Traefik (Docker), auth et l'interface. PC2 : directory et sa réplique, "
+                         "booking, notification et son worker. Chaque réservation traverse le réseau." if fr else
+                         "PC1: Consul, RabbitMQ and Traefik (Docker), auth and the interface. PC2: directory and its replica, "
+                         "booking, notification and its worker. Every booking crosses the network.")
+        if s.get("bullets") and s["title"] in ("Démonstration en direct", "Live demo"):
+            b = list(s["bullets"])
+            b[0] = ("Consul et Traefik : les services répartis sur deux machines." if fr else
+                    "Consul and Traefik: the services spread over two machines.")
+            b[-1] = ("Tous les tests en direct : 15/15, 2 machines distinctes." if fr else
+                     "All tests live: 15/15, 2 distinct machines.")
+            s["bullets"] = b
+    return slides
+
+
+def build(lang, variant=""):
     prs = Presentation()
     prs.slide_width, prs.slide_height = W, H
     blank = prs.slide_layouts[6]
-    for n, s in enumerate(content(lang), 1):
+    slides = content(lang)
+    if variant == "2pc":
+        slides = two_pc(slides, lang)
+    for n, s in enumerate(slides, 1):
         slide = prs.slides.add_slide(blank)
         if s.get("kind") == "title":
             bg = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, W, H)
@@ -276,7 +302,7 @@ def build(lang):
             bullets(slide, left, top, width, bottom - top, s["bullets"], 22)
         if s.get("note"):
             text_box(slide, left, bottom - note_h + Inches(0.1), width, note_h, s["note"], 16, GREY)
-    out = HERE / f"presentation_{lang}.pptx"
+    out = HERE / (f"presentation_2pc_{lang}.pptx" if variant == "2pc" else f"presentation_{lang}.pptx")
     cp = prs.core_properties
     cp.author = "Sehatii team"
     cp.last_modified_by = "Sehatii team"
@@ -290,3 +316,4 @@ def build(lang):
 if __name__ == "__main__":
     for language in ("fr", "en"):
         build(language)
+        build(language, "2pc")

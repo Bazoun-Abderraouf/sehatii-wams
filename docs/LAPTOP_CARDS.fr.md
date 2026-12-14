@@ -4,6 +4,8 @@
 
 Ces fiches sont la version courte de [DEPLOYMENT.md](DEPLOYMENT.md), partie B. Chaque opérateur ne lit que sa fiche. En cas de problème, consultez le tableau de dépannage de DEPLOYMENT.md (partie C).
 
+Avec seulement deux PC, suivez plutôt [TWO_PC_SETUP.fr.md](TWO_PC_SETUP.fr.md).
+
 ## Avant le jour J (à la maison, avec une bonne connexion)
 
 Chaque portable télécharge ce dont il a besoin **la veille** : les paquets Python (`setup`) et, sur L1, Docker Desktop et les images Docker. Le jour J, le point d'accès peut être lent ou limité en données.

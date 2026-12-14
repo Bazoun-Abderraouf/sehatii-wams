@@ -72,6 +72,19 @@ EN = {
     "get_or_create(event_id,\ndestinataire) x2": "get_or_create(event_id,\nrecipient) x2",
     "basic_ack (manuel)": "basic_ack (manual)",
     "badge : GET /api/notifications/\nunread-count/": "badge: GET /api/notifications/\nunread-count/",
+    "Déploiement sur deux machines (même réseau Wi-Fi)": "Deployment on two machines (same Wi-Fi network)",
+    "PC1 (Windows) : infrastructure, auth, interface": "PC1 (Windows): infrastructure, auth, interface",
+    "PC2 (Windows) : les services métier": "PC2 (Windows): the business services",
+    "Docker Desktop : Consul · RabbitMQ · Traefik": "Docker Desktop: Consul · RabbitMQ · Traefik",
+    "venv · :8001 · JWT RS256": "venv · :8001 · JWT RS256",
+    ":8002 + réplique :8012 (même base SQLite)": ":8002 + replica :8012 (same SQLite database)",
+    "Traefik · AMQP": "Traefik · AMQP",
+    "Traefik · AMQP (le worker consomme)": "Traefik · AMQP (the worker consumes)",
+    "Traefik →\ndirectory": "Traefik →\ndirectory",
+    "découverte côté client (Consul)": "client-side discovery (Consul)",
+    "Chaque service s'enregistre dans Consul (PC1) avec l'IP de sa machine · ports ouverts : PC1 80, 8080, 8500, 5672, 15672, 8000, 8001 · PC2 8002, 8003, 8004, 8012":
+        "Each service registers in Consul (PC1) with its machine's IP · open ports: PC1 80, 8080, 8500, 5672, 15672, 8000, 8001 · PC2 8002, 8003, 8004, 8012",
+    "http://<IP de PC1>/": "http://<PC1 IP>/",
 }
 
 
@@ -187,6 +200,45 @@ def deployment():
     save(fig, "deployment.png")
 
 
+def frame(ax, x, y, w, h, label, color):
+    """A dashed outline around everything that runs on one machine; its label sits at the bottom."""
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.2",
+                                fc="none", ec=color, lw=1.6, ls="--"))
+    ax.text(x + 0.25, y + 0.25, t(label), fontsize=11, fontweight="bold", color=color, va="center")
+
+
+def deployment_2pc():
+    fig, ax = canvas(15, 8.6, "Déploiement sur deux machines (même réseau Wi-Fi)")
+    box(ax, 0.5, 7.05, 3.0, 0.75, "Navigateurs", "http://<IP de PC1>/", GREY, fs=9)
+    frame(ax, 0.2, 0.9, 6.9, 5.9, "PC1 (Windows) : infrastructure, auth, interface", ORANGE)
+    box(ax, 0.5, 4.3, 6.3, 1.3, "Docker Desktop : Consul · RabbitMQ · Traefik",
+        ":8500 · :5672 / :15672 · :80 / :8080", ORANGE)
+    box(ax, 0.5, 1.5, 2.9, 1.4, "auth-service", "venv · :8001 · JWT RS256", BLUE, fs=10)
+    box(ax, 3.9, 1.5, 2.9, 1.4, "ui-service", "venv · :8000 · templates", TEAL, fs=10)
+    arrow(ax, (2.0, 7.05), (2.0, 5.6), "HTTP :80", ORANGE, fs=8, offset=(0.55, 0))
+    arrow(ax, (1.95, 4.3), (1.95, 2.9), "Traefik → auth", ORANGE, fs=8, offset=(0, 0))
+    arrow(ax, (5.35, 4.3), (5.35, 2.9), "Traefik → ui", ORANGE, fs=8, offset=(0, 0))
+    frame(ax, 7.9, 0.9, 6.9, 5.9, "PC2 (Windows) : les services métier", TEAL)
+    box(ax, 8.2, 4.3, 2.9, 1.4, "booking-service", "venv · :8003 · outbox", TEAL, fs=10)
+    box(ax, 11.6, 4.3, 2.9, 1.4, "notification-service", "API :8004 + worker", TEAL, fs=10)
+    box(ax, 8.2, 1.5, 6.3, 1.4, "directory-service", ":8002 + réplique :8012 (même base SQLite)", TEAL)
+    arrow(ax, (6.8, 4.95), (8.2, 4.95), "", ORANGE, style="<|-|>")
+    ax.text(7.5, 5.25, t("Traefik · AMQP"), fontsize=8, color=ORANGE, ha="center",
+            bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9))
+    arrow(ax, (6.8, 5.45), (13.05, 5.7), "", ORANGE, style="<|-|>", rad=-0.22)
+    ax.text(10.5, 6.45, t("Traefik · AMQP (le worker consomme)"), fontsize=8, color=ORANGE, ha="center",
+            bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9))
+    arrow(ax, (6.8, 4.4), (8.6, 2.9), "", ORANGE)
+    ax.text(7.5, 3.4, t("Traefik →\ndirectory"), fontsize=8, color=ORANGE, ha="center",
+            bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9))
+    arrow(ax, (9.65, 4.3), (9.65, 2.9), "", TEAL, lw=1.3)
+    ax.text(10.05, 3.6, t("découverte côté client (Consul)"), fontsize=8, color=TEAL, ha="left",
+            bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9))
+    ax.text(7.5, 0.45, t("Chaque service s'enregistre dans Consul (PC1) avec l'IP de sa machine · ports ouverts : PC1 80, 8080, 8500, 5672, 15672, 8000, 8001 · PC2 8002, 8003, 8004, 8012"),
+            ha="center", fontsize=8.5, color=GREY)
+    save(fig, "deployment_2pc.png")
+
+
 def sequence(name, title, actors, steps, height=None, col=2.6, box_h=0.6, last_label_left=False):
     """A sequence diagram. Actor labels and step labels may hold a line break;
     a two-line step label gets extra vertical room."""
@@ -277,4 +329,5 @@ if __name__ == "__main__":
     for LANG in ("fr", "en"):
         architecture()
         deployment()
+        deployment_2pc()
         sequences()
